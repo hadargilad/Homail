@@ -1,0 +1,190 @@
+@import url('./theme.css');
+
+.label-modal {
+  position: fixed;
+  bottom: 2vh;
+  right: 2vw;
+  width: clamp(320px, 50vw, 650px);
+  min-height: 500px;
+  max-height: 100vh;
+  border: 1px solid var(--border);
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--container-bg);  
+  color: var(--text-dark);
+}
+
+.label-modal button {
+  background-color: transparent;
+  font-size: 1rem;
+  color: var(--primary-dark);
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  transition: all 0.2s ease-in-out;
+}
+
+.label-modal-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.label-modal input,
+.label-modal textarea {
+  width: 100%;
+  background-color: var(--bg-light);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem;
+  font-size: 0.95rem;
+  resize: none;
+  color: var(--text-dark);
+}
+
+.label-modal textarea {
+  margin-top: 1rem;
+  width: 100%;
+  min-height: 120px;
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+.actions-box {
+  margin-top: 1rem;
+  background-color: transparent;
+  border-top: none;
+  box-shadow: none;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.label-modal .actions-box .send-btn,
+.label-modal .actions-box .secondary-btn {
+  appearance: none;
+  background-color: var(--primary);
+  border: 0.125em solid var(--text-dark);
+  border-radius: 0.9375em;
+  box-sizing: border-box;
+  color: var(--btn-text);;
+  cursor: pointer;
+  background-color: var(--primary);
+  display: inline-block;
+  font-family: Roobert, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  font-size: 9px;
+  font-weight: 600;
+  line-height: normal;
+  min-height: 2.2em;
+  min-width: 0;
+  outline: none;
+  padding: 0.2em 0.2em;
+  text-align: center;
+  text-decoration: none;
+  transition: all 300ms cubic-bezier(.23, 1, 0.32, 1);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  will-change: transform;
+  flex-shrink: 0;
+  max-width: 200px;
+  width: 100%;
+}
+
+.label-modal .actions-box .send-btn:hover,
+.label-modal .actions-box .secondary-btn:hover {
+  color:  var(--btn-text);
+  background-color: var(--text-dark);
+  box-shadow: rgba(0, 0, 0, 0.25) 0 8px 15px;
+  transform: translateY(-2px);
+}
+
+.label-modal .actions-box .send-btn:active,
+.label-modal .actions-box .secondary-btn:active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+.label-modal .actions-box .send-btn.active {
+  color: var(--btn-text);
+  background-color: var(--hover);
+  color: var(--text-light);
+  border: none;
+}
+
+.label-modal .actions-box .send-btn.active .btnText {
+  margin-right: 12px;
+}
+
+.label-modal .actions-box .send-btn .check-box {
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.label-modal .actions-box .send-btn.active .check-box {
+  opacity: 1;
+}
+
+.label-modal .actions-box .send-btn svg path {
+  stroke-width: 3;
+  stroke: var(--text-light);
+  stroke-dasharray: 34;
+  stroke-dashoffset: 34;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease 0.3s;
+}
+
+.label-modal .actions-box .send-btn.active svg path {
+  stroke-dashoffset: 0;
+}
+
+.close-icon {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 500;
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+
+.header-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  padding-bottom: 2px;
+  color: var(--text-dark);
+}
+
+.status-message {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--primary-dark);
+  margin-top: 0.5rem;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.btnText {
+  font-size: 1rem;
+  font-weight: 500;
+  font-family: inherit;
+  margin: 0;
+  padding: 0;
+}
+

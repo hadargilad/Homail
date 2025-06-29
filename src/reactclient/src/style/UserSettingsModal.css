@@ -1,0 +1,153 @@
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: var(--container-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 400px;
+  animation: fadeInUp 0.3s ease-out;
+  color: var(--text-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* כותרת */
+.modal-content h2 {
+  font-size: 1.5rem;
+  font-weight: normal;
+  color: inherit;
+  text-align: center;
+  margin-bottom: 0.5rem;
+  font-family: sans-serif;
+}
+
+/* טופס */
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: 100%;
+  align-items: center; /* מרכזת את הלייבלים */
+}
+
+.modal-content h2,
+.settings-form label {
+  color: var(--text-dark);
+}
+
+.settings-form label {
+  font-weight: normal;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 1rem;
+  text-align: center;
+  font-family: sans-serif;
+  width: 100%;
+}
+
+.settings-form input {
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+  text-align: left;
+  font-family: sans-serif;
+}
+
+/* פוקוס */
+.settings-form input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(106, 169, 255, 0.3);
+}
+
+/* כפתורים */
+.form-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.form-buttons button {
+  appearance: none;
+  background-color: #6aa9ff;
+  border-radius: 0.9375em;
+  color: white;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.5em 1.2em;
+  text-align: center;
+  border: none;
+  transition: all 300ms cubic-bezier(.23, 1, 0.32, 1);
+  will-change: transform;
+  max-width: 120px;
+}
+
+.form-buttons button:hover {
+  background-color: #1A1A1A;
+  box-shadow: rgba(0, 0, 0, 0.25) 0 8px 15px;
+  transform: translateY(-2px);
+}
+
+.form-buttons button:active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+/* שגיאה */
+.error-message {
+  color: var(--primary-dark);
+  background: none;
+  padding: 0;
+  margin-bottom: 0.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-family: sans-serif;
+}
+
+/* אנימציה */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.form-buttons button {
+  background-color: var(--primary);
+  color: var(--btn-invert-color);
+  border: none;
+  border-radius: 0.5rem;
+  transition: background-color 0.3s ease;
+}
+
+.form-buttons button:hover {
+  background-color: var(--hover);
+  color: var(--btn-text);
+}
+

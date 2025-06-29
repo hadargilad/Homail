@@ -1,0 +1,77 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --message-item-bg: #ffffff;
+  --primary-light: #6aa9ff;
+  --primary: #4a90e2;
+  --primary-dark: #357bd8;
+  --hover: #5e9df5;
+
+  --container-bg: #ffffff;  
+  --text-light: #ffffff;
+  --text-dark: #1f2d3d;
+  --bg-light: #cadceb;
+  --bg-white: #ffffff;
+  --border: #d0dfea;
+  --btn-text: #ffffff;
+  --icon-color: #2F4156;
+  --star-color: #FFD700;
+  --important-color: #FF0000;
+  --homail-logo: #ffffff;
+  --btn-invert-color: #ffffff;
+
+  --compose-text-color: #3B3B3B;
+  font-family: 'Poppins', 'Segoe UI', 'Roboto', 'Helvetica', sans-serif;
+}
+
+body.dark {
+  --message-item-bg: #555555;
+  --text-dark:  #ffffff;
+  --text-light: #000000;
+  --bg-light:   #121212;
+  --bg-white:   #121212;
+  --border:     #444444;
+
+  --primary:        #ffffff;  
+  --primary-light:  #f0f0f0;
+  --primary-dark:   #d0d0d0;
+  --hover:          #e0e0e0;
+  --container-bg: #1e1e1e;
+  --btn-text: #1f2d3d;
+  --icon-color: #ffffff;
+  --star-color: #FFD700;
+  --important-color: #FF0000;
+  --homail-logo: #ffffff;
+  --compose-text-color: #ffffff;
+  --btn-invert-color: #000000;
+}
+
+body, input, button, textarea, select {
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: linear-gradient(to right, var(--primary), var(--primary-light));
+  color: var(--text-light);
+  border: none;
+  border-radius: 20px;
+  font-weight: bold;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+}
+
+.btn-primary:hover {
+  opacity: 0.95;
+  transform: scale(1.02);
+}
+
+.bg-primary {
+  background-color: var(--primary);
+  color: var(--text-light);
+}
+
+.text-primary {
+  color: var(--primary);
+}

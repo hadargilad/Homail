@@ -1,0 +1,136 @@
+@import url('./theme.css');
+.page-root {
+  width: 100vw;
+  min-height: 100vh;
+  background-color: var(--bg-light);
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+}
+
+
+.flex-column-grow {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+
+.welcome-alert-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.welcome-alert {
+  background: var(--message-item-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  max-width: 320px;
+  width: 90%;
+  padding: 1.5rem;
+  color: var(--text-dark);
+  animation: fadeInUp 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.welcome-alert .header-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin: 0;
+}
+
+.welcome-alert p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--text-dark);
+}
+
+.welcome-alert p strong {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+.welcome-alert-button {
+  appearance: none;
+  background-color: var(--primary);
+  border-radius: 0.9375em;
+  box-sizing: border-box;
+  color: var(--text-light);
+  cursor: pointer;
+  display: inline-block;
+  font-family: Roobert, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: normal;
+  min-height: 2.2em;
+  outline: none;
+  padding: 0.5em 1.2em;
+  text-align: center;
+  text-decoration: none;
+  transition: all 300ms cubic-bezier(.23, 1, 0.32, 1);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  will-change: transform;
+  border: none;
+  align-self: center;
+  max-width: 120px;
+}
+
+.welcome-alert-button:hover {
+  color: var(--text-light);
+  background-color: #1A1A1A;
+  box-shadow: rgba(0, 0, 0, 0.25) 0 8px 15px;
+  transform: translateY(-2px);
+}
+
+.welcome-alert-button:active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+  
+.welcome-alert .header-title {
+    font-size: 1.1rem;
+  }
+  
+  .welcome-alert p {
+    font-size: 1.15rem;
+  }
+  
+  .welcome-alert-button {
+    font-size: 0.85rem;
+    padding: 0.45em 1em;
+    max-width: 100px;
+  }
+
+
+.alert-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  pointer-events: all;
+}

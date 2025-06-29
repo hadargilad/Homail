@@ -1,0 +1,46 @@
+.not-found-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: transparent;
+  text-align: center;
+  padding: 2rem;
+  font-family: 'Inter', sans-serif;
+}
+
+.logo-image {
+  max-width: 150px;
+  margin-bottom: 2rem;
+}
+
+.error-code {
+  font-size: 6rem;
+  font-weight: 700;
+  color: #6aa9ff;
+  margin: 0;
+}
+
+.error-message {
+  font-size: 1.2rem;
+  color: #1f2d3d;
+  margin-top: 1rem;
+}
+
+.home-button {
+  margin-top: 2rem;
+  padding: 0.7rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  background-color: #6aa9ff;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.home-button:hover {
+  background-color: #357bd8;
+}

@@ -1,0 +1,458 @@
+@import url('./theme.css');
+
+.page-root {
+    width: 100vw;
+    min-height: 100vh;
+    background: var(--bg-light);
+    overflow-x: hidden;
+}
+
+.inbox-page {
+    display: flex;
+    height: 100vh;
+}
+
+.inbox-container {
+    margin-left: 15vw;
+    margin-bottom: 1vw;
+    margin-right: 0vw;
+  
+    width: 84vw; 
+    background-color: var(--container-bg);
+    backdrop-filter: blur(5px);
+    padding: 1vh 0vw;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    height: 100vh;
+    min-width: 0;
+    text-align: left;
+    flex: 1;
+
+    border-radius: 16px; 
+}
+
+
+.inbox-title {
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    color: var(--text-dark);
+    border-bottom: 0.125rem transparent;
+    padding-bottom: 0.3rem;
+}
+
+.message-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.message-item {
+    background-color: var(--message-item-bg);
+    backdrop-filter: blur(5px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0.4rem 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    min-width: 0;
+    font-size: 0.8rem;
+    line-height: 1.2;
+}
+
+.message-item:hover {
+    background-color: rgba(0, 0, 0, 0.05); 
+}
+
+.message-sender {
+    flex: 0 0 20%;
+    font-weight: 600;
+    color: var(--text-dark);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    font-size: 0.75rem;
+}
+
+.message-subject {
+    flex: 1;
+    font-weight: 500;
+    color: var(--text-dark);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-left: 0.5rem;
+    min-width: 0;
+    font-size: 0.8rem;
+}
+
+.search-bar {
+    max-width: 50vw;
+    position: sticky;
+    top: 0;
+    padding: 0.8rem 0.5vw 0.8rem 0;
+    z-index: 10;
+    box-sizing: border-box;
+}
+
+.search-bar form {
+    max-width: 50vw;
+    background-color: transparent;
+    margin: 0wv;
+    padding: 0;
+}
+
+.search-bar input {
+    max-width: 50vw;
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    box-sizing: border-box;
+    background-color: transparent;
+    margin: 0;
+}
+
+.label-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--bg-white);
+    border: 0.125rem solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1.5rem 2.5vw;
+    z-index: 9999;
+    box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.2);
+}
+
+.label-modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.label-modal select {
+    margin-top: 0.75rem;
+    padding: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.close-icon {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.75rem;
+    cursor: pointer;
+    color: var(--text-dark); 
+}
+
+.email-content {
+    text-align: left;
+    max-width: 75vw;
+    margin: 0 auto;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    line-height: 1.4;
+    padding: 0 2vw;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+}
+
+.email-content h1,
+.email-content h2,
+.email-content p {
+    text-align: left;
+    margin: 0 0 0.8rem 0;
+    width: 100%;
+}
+
+.email-content h1 {
+    font-size: 1.4rem;
+}
+
+.email-content h2 {
+    font-size: 1.2rem;
+}
+
+.email-content p {
+    text-align: justify;
+    font-size: 0.9rem;
+}
+
+.profile-pic-img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 10px;
+  background-color: #bbb;
+}
+
+.profile-pic-placeholder {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--border);
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.9rem;
+  margin-right: 10px;
+}
+
+
+.email-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.back-button {
+    margin-left: 1vw;
+    max-width: 9em;
+    appearance: none;
+    background-color: var(--primary);
+    border: 0.125em solid var(--text-dark);
+    border-radius: 0.9375em;
+    box-sizing: border-box;
+    color: var(--btn-text);
+    cursor: pointer;
+    display: inline-block;
+    font-family: Roobert, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    font-size: 10px;
+    font-weight: 600;
+    line-height: normal;
+    min-height: 2.2em;
+    min-width: 0;
+    outline: none;
+    padding: 0.2em 1.2em;
+    text-align: center;
+    text-decoration: none;
+    transition: all 300ms cubic-bezier(.23, 1, 0.32, 1);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    will-change: transform;
+    flex-shrink: 0;
+}
+
+.back-button:disabled {
+    pointer-events: none;
+}
+
+.back-button:hover {
+    color:  var(--btn-text);
+    background-color: var(--text-dark);
+    box-shadow: rgba(0, 0, 0, 0.25) 0 8px 15px;
+    transform: translateY(-2px);
+}
+
+.back-button:active {
+    box-shadow: none;
+    transform: translateY(0);
+}
+
+.icon-inline {
+  vertical-align: middle;
+  margin-right:  0.4em;
+  color: var(--icon-color);
+}
+
+.email-actions {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+}
+
+.email-timestamp {
+  font-size: 0.85em;
+  color: var(--text-dark);
+}
+
+.icon-assign-label,
+.icon-forward,
+.icon-reply {
+  cursor: pointer;
+  font-size: 24px;
+  color: var(--icon-color);
+  
+}
+
+.email-title-row {
+  margin-left: 1vw;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.email-subject-title {
+  font-size: 1.5em;
+  margin: 0;
+  color: var(--text-dark);
+}
+
+.email-from-text {
+  margin-left: 1.5vw;
+  font-size: 0.9em;
+  color: var(--text-dark);
+  margin-bottom: 15px;
+}
+
+.bulk-action-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.icon-delete,
+.icon-mark-spam,
+.icon-label-bulk {
+  cursor: pointer;
+  color: var(--icon-color);
+}
+.icon-delete { color: var(--cancer-red, #c00); }
+.icon-mark-spam { color: var(--warning-orange, #cc6600); }
+.icon-label-bulk { color: var(--text-dark); }
+
+.message-row {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.message-content-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.message-icons-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-select,
+.icon-star,
+.icon-label-important {
+  cursor: pointer;
+  font-size: 22px;
+  color: var(--icon-color);
+}
+
+.sender-text {
+  min-width: 150px;
+  margin-right: 20px;
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-dark);
+}
+
+.subject-text {
+  margin-right: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 300px;
+  font-weight: 500;
+  color: var(--text-dark);
+}
+
+.body-preview-text {
+  color: var(--text-dark);
+  font-size: 0.9em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-grow: 1;
+}
+
+.icon-edit-draft {
+  cursor: pointer;
+  font-size: 18px;
+  color: #555;
+  margin-left: 10px;
+  user-select: none;
+}
+
+.email-body-text {
+  background-color: var(--message-item-bg);
+  padding: 2vh 2vw;
+  margin: 2vh 1vw;
+  border-radius: 12px;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.06);
+  font-size: 0.95rem;
+  color: var(--text-dark);;
+  line-height: 1.6;
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+
+.icon-star.important {
+  color: var(--star-color); 
+}
+
+.icon-label-important.marked {
+  color: var(--important-color);
+}
+
+.draft-indicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color:transparent;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.draft-indicator:hover {
+  background-color: transparent;
+}
+
+.draft-label-text {
+  color: #e32400;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.bulk-action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--icon-color);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.bulk-icons {
+  display: flex;
+  gap: 0.8rem;
+}

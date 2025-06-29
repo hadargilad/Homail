@@ -1,0 +1,36 @@
+services:
+  bloom_server:
+    build:
+      context: ./src/bloomfilter
+      dockerfile: Dockerfile  # Bloom filter C++ server
+    image: bloom
+    container_name: bloom_server
+    command: ./bloom_server 8080 8 1 2 3
+    networks:
+      - bloom_net
+    volumes:
+      - ./data:/app/data
+    expose:
+      - "8080"
+
+  mvc_server:
+    build:
+      context: .
+      dockerfile: Dockerfile.mvc  
+    image: mvc-server
+    container_name: mvc_server
+    ports:
+      - "3000:3000"
+    environment:
+      - BLOOM_HOST=bloom_server
+      - BLOOM_PORT=8080
+      - SECRET_KEY=${SECRET_KEY}
+    depends_on:
+      - bloom_server
+    networks:
+      - bloom_net
+
+
+networks:
+  bloom_net:
+    driver: bridge

@@ -1,0 +1,96 @@
+@import 'https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.5.2/animate.min.css';
+
+.bulk-label-window {
+  position: fixed;
+  top: 15vh;
+  right: 5vw;
+  width: 280px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  padding: 20px;
+  z-index: 2000;
+  font-family: 'Roboto', sans-serif;
+}
+
+.bulk-label-window h2 {
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+  color: #333;
+  text-align: center;
+}
+
+.bulk-close-btn {
+  all: unset;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #444;
+  cursor: pointer;
+  float: right;
+}
+
+.bulk-label-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.bulk-label-option {
+  padding: 10px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  background-color: #f3f7fa;
+  color: #333;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.bulk-label-option:hover {
+  background-color: #ddeeff;
+}
+
+.bulk-label-confirm {
+  margin-top: 12px;
+  text-align: center;
+  background-color: #e0f6f7;
+  color: #4a90e2;
+  font-size: 0.9rem;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.label-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.label-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.inbox-icon svg { color: #4a90e2; }
+.important-icon svg { color: #f2f523; }
+.later-icon svg { color: #7ed321; }
+.spam-icon svg { color: #d0021b; }
+.trash-icon svg { color: #8b572a; }
+.sent-icon svg { color: #50e3c2; }
+.draft-icon svg { color: #9013fe; }
+.new-icon svg { color: #417505; }
+.custom-icon svg { color: #b8e986; }
+
+.bulk-label-option:hover .label-icon svg {
+  transform: scale(1.2);
+  transition: transform 0.2s ease;
+}
+
+.label-icon {
+  font-size: 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

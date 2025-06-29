@@ -1,0 +1,444 @@
+@import url('./theme.css');
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg-light);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+h1 {
+  font-weight: bold;
+  margin: 0;
+  font-size: 20px;
+}
+
+p {
+  font-size: 18px;
+  font-weight: 100;
+  line-height: 24px;
+  letter-spacing: 0.5px;
+  margin: 15px 0 20px;
+}
+
+span {
+  font-size: 14px;
+}
+
+a {
+  color: var(--text-dark);
+  font-size: 14px;
+  text-decoration: none;
+  margin: 10px 0;
+}
+
+button {
+  border-radius: 20px;
+  background: linear-gradient(to right, var(--primary), var(--primary-light));
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 14px 0;
+  width: 100%;
+  max-width: 320px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all 0.3s ease-in-out;
+  border: none;
+  cursor: pointer;
+  align-self: center;
+  margin: 10px 0 14px;
+}
+
+button:hover {
+  opacity: 0.95;
+  transform: scale(1.01);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button:focus {
+  outline: none;
+}
+
+button.ghost {
+  background: transparent;
+  border: 1px solid white;
+  color: white;
+  padding: 10px 35px;
+  width: auto;
+}
+
+form {
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 0 10px;
+  height: 100%;
+  text-align: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 90%;
+}
+
+input,
+select {
+  background-color: #eee;
+  border: none;
+  padding: 12px 16px;
+  margin: 4px 0;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+input[type="file"] {
+  background-color: transparent;
+  padding: 0;
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+/* Tighter spacing only for Sign In */
+.sign-in-container input,
+.sign-in-container select {
+  margin: 2px 0 2px 0;
+}
+
+/* Tighter spacing for Sign Up */
+.sign-up-container form {
+  gap: 6px;
+}
+
+.sign-up-container input,
+.sign-up-container select {
+  margin: 3px 0;
+}
+
+/* Allow scrolling if sign-up gets long */
+.sign-up-container {
+  overflow-y: auto;
+  padding: 10px 0;
+}
+
+.container {
+  background-color: var(--bg-white);
+  border-radius: 10px;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25),
+              0 10px 10px rgba(0, 0, 0, 0.22);
+  position: relative;
+  overflow: hidden;
+  width: 1000px;
+  min-height: 600px;
+  max-width: 100%;
+}
+
+.form-container {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transition: all 0.6s ease-in-out;
+}
+
+.sign-in-container {
+  left: 0;
+  width: 50%;
+  z-index: 2;
+}
+
+.sign-up-container {
+  left: 0;
+  width: 50%;
+  opacity: 0;
+  z-index: 1;
+}
+
+.container.right-panel-active .sign-in-container {
+  transform: translateX(100%);
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.container.right-panel-active .sign-up-container {
+  transform: translateX(100%);
+  opacity: 1;
+  z-index: 5;
+  animation: show 0.6s;
+}
+
+@keyframes show {
+  0%, 49.99% {
+    opacity: 0;
+    z-index: 1;
+  }
+  50%, 100% {
+    opacity: 1;
+    z-index: 5;
+  }
+}
+
+.overlay-container {
+  all:unset;
+  background-color:#C8D9E6;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  transition: transform 0.6s ease-in-out;
+  z-index: 100;
+}
+
+.container.right-panel-active .overlay-container {
+  transform: translateX(-100%);
+}
+
+.overlay {
+  background: linear-gradient(to right, var(--primary), var(--primary-light));
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: 0 0;
+  color: #FFFFFF;
+  position: relative;
+  left: -100%;
+  height: 100%;
+  width: 200%;
+  transform: translateX(0);
+  transition: transform 0.6s ease-in-out;
+}
+
+.container.right-panel-active .overlay {
+  transform: translateX(50%);
+}
+
+.overlay-panel {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 0 40px;
+  text-align: center;
+  top: 0;
+  height: 100%;
+  width: 50%;
+  transform: translateX(0);
+  transition: transform 0.6s ease-in-out;
+}
+
+.overlay-left {
+  transform: translateX(-20%);
+}
+
+.container.right-panel-active .overlay-left {
+  transform: translateX(0);
+}
+
+.overlay-right {
+  right: 0;
+  transform: translateX(0);
+}
+
+.container.right-panel-active .overlay-right {
+  transform: translateX(20%);
+}
+
+.social-container {
+  margin: 20px 0;
+}
+
+.social-container a {
+  border: 1px solid #DDDDDD;
+  border-radius: 50%;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 6px;
+  height: 40px;
+  width: 40px;
+}
+
+footer {
+  background-color: #222;
+  color: var(--bg-white);
+  font-size: 13px;
+  bottom: 0;
+  position: fixed;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 999;
+}
+
+footer p {
+  margin: 8px 0;
+}
+
+footer i {
+  color: rgb(172, 14, 75);
+}
+
+footer a {
+  color: #3c97bf;
+  text-decoration: none;
+}
+.profile-pic-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.profile-pic-row label {
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.profile-pic-row input[type="file"] {
+  flex: 1;
+  margin: 0;
+}
+.homail-logo {
+  width: 80px;
+  height: auto;
+  margin-bottom: 16px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  z-index: 1001;
+  position: relative;
+}
+
+.welcome-alert-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.welcome-alert {
+  background: var(--message-item-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  max-width: 320px;
+  width: 90%;
+  padding: 1.5rem;
+  color: var(--text-dark);
+  animation: fadeInUp 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.welcome-alert .header-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin: 0;
+}
+
+.welcome-alert p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--text-dark);
+}
+
+.welcome-alert p strong {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+.welcome-alert-button {
+  appearance: none;
+  background-color: var(--primary);
+  border-radius: 0.9375em;
+  box-sizing: border-box;
+  color: var(--text-light);
+  cursor: pointer;
+  display: inline-block;
+  font-family: Roobert, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: normal;
+  min-height: 2.2em;
+  outline: none;
+  padding: 0.5em 1.2em;
+  text-align: center;
+  text-decoration: none;
+  transition: all 300ms cubic-bezier(.23, 1, 0.32, 1);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  will-change: transform;
+  border: none;
+  align-self: center;
+  max-width: 120px;
+}
+
+.welcome-alert-button:hover {
+  color: var(--text-light);
+  background-color: #1A1A1A;
+  box-shadow: rgba(0, 0, 0, 0.25) 0 8px 15px;
+  transform: translateY(-2px);
+}
+
+.welcome-alert-button:active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+  
+.welcome-alert .header-title {
+    font-size: 1.1rem;
+  }
+  
+  .welcome-alert p {
+    font-size: 1.15rem;
+  }
+  
+  .welcome-alert-button {
+    font-size: 0.85rem;
+    padding: 0.45em 1em;
+    max-width: 100px;
+  }
+
+.inline-input-row {
+  display: flex;
+  align-items: center;
+}
+
+.inline-input-row label {
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.inline-input-row input[type="date"] {
+  flex: 1;
+  min-width: 340px;
+}
