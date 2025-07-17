@@ -1,5 +1,7 @@
 package com.example.myapplication.ui.inbox;
+
 import com.example.myapplication.R;
+import com.example.myapplication.models.Email;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,13 +10,22 @@ import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.myapplication.models.Email;
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHolder> {
     private List<Email> emails = new ArrayList<>();
+
+    // Listener ללחיצה
+    public interface OnEmailClickListener {
+        void onEmailClick(Email email);
+    }
+
+    private OnEmailClickListener listener;
+
+    public EmailAdapter(OnEmailClickListener listener) {
+        this.listener = listener;
+    }
 
     public void setEmails(List<Email> emails) {
         this.emails = emails;
@@ -32,6 +43,13 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
         Email email = emails.get(position);
         holder.subjectText.setText(email.getSubject());
         holder.senderText.setText(email.getSenderName());
+
+        // מאזין ללחיצה
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onEmailClick(email);
+            }
+        });
     }
 
     @Override
