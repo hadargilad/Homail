@@ -1,10 +1,15 @@
 package com.example.myapplication.api;
+import okhttp3.ResponseBody;
 
-import com.example.myapplication.LoginRequest;
-import com.example.myapplication.LoginResponse;
 import com.example.myapplication.models.Email;
+import com.example.myapplication.models.UpdateUserRequest;
 import com.example.myapplication.models.Label;
+import com.example.myapplication.models.CreateEmailRequest;
 import com.example.myapplication.models.LabelRequest;
+import com.example.myapplication.models.SignupRequest;
+import com.example.myapplication.models.SignupResponse;
+import com.example.myapplication.models.LoginRequest;
+import com.example.myapplication.models.LoginResponse;
 
 import java.util.List;
 
@@ -25,6 +30,16 @@ public interface ApiService {
     @POST("/api/tokens")
     Call<LoginResponse> loginUser(@Body LoginRequest loginRequest);
 
+    @POST("/api/users")
+    Call<SignupResponse> registerUser(@Body SignupRequest signupRequest);
+
+    @PATCH("api/users/{id}")
+    Call<ResponseBody> updateUser(
+            @Header("Authorization") String authHeader,
+            @Path("id") String userId,
+            @Body UpdateUserRequest request
+    );
+
     @GET("api/mails")
     Call<List<Email>> getAllMessages(@Header("Authorization") String authHeader);
 
@@ -38,7 +53,10 @@ public interface ApiService {
     Call<List<Email>> getMessagesByLabel(@Header("Authorization") String authHeader, @Path("labelName") String labelName);
 
     @POST("api/mails")
-    Call<Email> createMessage(@Header("Authorization") String authHeader, @Body Email newEmail);
+    Call<ResponseBody> createMessage(
+            @Header("Authorization") String authHeader,
+            @Body CreateEmailRequest request
+    );
 
     @POST("api/mails/{id}/labels")
     Call<Void> addLabel(@Header("Authorization") String authHeader, @Path("id") String id, @Body LabelRequest labelRequest);

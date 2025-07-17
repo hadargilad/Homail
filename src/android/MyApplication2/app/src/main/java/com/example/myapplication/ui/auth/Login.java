@@ -1,4 +1,6 @@
-package com.example.myapplication;
+package com.example.myapplication.ui.auth;
+import com.example.myapplication.R;
+import com.example.myapplication.utils.JwtUtils;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -6,6 +8,8 @@ import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
 
+import com.example.myapplication.models.LoginRequest;
+import com.example.myapplication.models.LoginResponse;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -20,15 +24,8 @@ import com.example.myapplication.api.ApiService;
 
 import retrofit2.Call;
 import retrofit2.Callback;
-import retrofit2.Retrofit;
-import retrofit2.converter.gson.GsonConverterFactory;
 import retrofit2.Response;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link Login#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class Login extends Fragment {
 
     private static final String ARG_PARAM1 = "param1";
@@ -67,6 +64,7 @@ public class Login extends Fragment {
         EditText emailEditText = root.findViewById(R.id.emailEditText);
         EditText passwordEditText = root.findViewById(R.id.passwordEditText);
         Button loginButton = root.findViewById(R.id.loginButton);
+        Button registerButton = root.findViewById(R.id.registerButton); // ← הוספנו את זה
 
         ApiService apiService = ApiClient.getApiService();
 
@@ -83,14 +81,16 @@ public class Login extends Fragment {
                 public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
                     if (response.isSuccessful() && response.body() != null) {
                         String token = response.body().getToken();
+                        String userId = JwtUtils.getUserIdFromToken(token);
 
                         SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
-                        prefs.edit().putString("jwt_token", token).apply();
+                        prefs.edit()
+                                .putString("jwt_token", token)
+                                .putString("userId", userId)
+                                .apply();
 
-                        Toast.makeText(getContext(), "Saved token: " + token, Toast.LENGTH_SHORT).show();
                         Log.d("JWT_DEBUG", "Saved token to SharedPreferences: " + token);
 
-                        Toast.makeText(getContext(), "Login Success!", Toast.LENGTH_SHORT).show();
 
                         NavHostFragment.findNavController(Login.this)
                                 .navigate(R.id.nav_inbox);
@@ -116,6 +116,11 @@ public class Login extends Fragment {
                     t.printStackTrace();
                 }
             });
+        });
+
+        registerButton.setOnClickListener(v -> {
+            NavHostFragment.findNavController(Login.this)
+                    .navigate(R.id.action_login_to_register); // ← ודא שזה מוגדר ב-nav_graph.xml
         });
 
         return root;
