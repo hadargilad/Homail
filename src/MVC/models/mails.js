@@ -1,110 +1,102 @@
-let idCounter = 0;
-const messages = [];
-const { getUser } = require('../models/users');
+const Message = require('../schemas/mailsSchema');
+const User = require('../schemas/usersSchema');
 
+// Get all messages
+const getAllMessages = async () => {
+    const messages = await Message.find().sort({ createdAt: -1 }).lean();
 
-//get all messages
-const getAllMessages = () => {
-  return messages
-    .slice()
-    .sort((a, b) => b.createdAt - a.createdAt)
-    .map((m) => {
-      const senderUser = getUser(m.sender);
-      return {
-        ...m,
-        senderEmail: senderUser?.email || '',
-      };
-    });
+    return await Promise.all(messages.map(async (m) => {
+        const senderUser = await User.findById(m.sender);
+        return {
+            ...m,
+            senderEmail: senderUser?.email || ''
+        };
+    }));
 };
 
-const getMessageById = (id) => messages.find(m => m.id === id);
+// Get message by ID
+const getMessageById = async (id) => {
+    return await Message.findById(id).lean();
+};
 
-const createMessage = ({ sender, senderName, recipients, subject, body, labels }) => {
-    const newMessage = {
-        id: ++idCounter,
+// Create a message
+const createMessage = async ({ sender, senderName, recipients, subject, body, labels = {} }) => {
+    const newMessage = new Message({
         sender,
         senderName,
         recipients,
         subject,
         body,
-        createdAt: new Date(),
         labels
-    };
-    messages.push(newMessage);
-    return newMessage;
+    });
+    return await newMessage.save();
 };
 
-const editMessage = (id, updates) => {
-    const message = messages.find(m => m.id === id); 
-    if (!message) return null;
-
-    if (updates.subject !== undefined) message.subject = updates.subject;
-if (updates.body !== undefined) message.body = updates.body;
-if (updates.recipients !== undefined) message.recipients = updates.recipients;
-
-    return message;
+// Edit a message
+const editMessage = async (id, updates) => {
+    return await Message.findByIdAndUpdate(id, updates, { new: true });
 };
 
-const searchMessages = (query) => {
-  const lowerQuery = query.toLowerCase();
-  return messages.filter(m => {
-    if (m.subject.toLowerCase().includes(lowerQuery)) return true;
-    if (m.body.toLowerCase().includes(lowerQuery)) return true;
-    if (m.sender.toString().includes(lowerQuery)) return true;
-    if (m.senderName.toString().includes(lowerQuery)) return true;
+// Search messages
+const searchMessages = async (query) => {
+    const lowerQuery = query.toLowerCase();
 
-    const recipientEmails = m.recipients
-      .map(id => {
-        const user = getUser(id);
-        return user ? user.email.toLowerCase() : '';
-      });
-    
-    return recipientEmails.some(email => email.includes(lowerQuery));
-  });
+    const messages = await Message.find({
+        $or: [
+            { subject: { $regex: lowerQuery, $options: 'i' } },
+            { body: { $regex: lowerQuery, $options: 'i' } },
+            { senderName: { $regex: lowerQuery, $options: 'i' } }
+        ]
+    }).lean();
+
+    const users = await User.find({}).lean();
+    const userMap = {};
+    users.forEach(user => userMap[user._id.toString()] = user.email.toLowerCase());
+
+    return messages.filter(m => {
+        if (m.sender.toString().includes(lowerQuery)) return true;
+
+        const recipientEmails = m.recipients.map(id => userMap[id.toString()] || '');
+        return recipientEmails.some(email => email.includes(lowerQuery));
+    });
 };
 
-const deleteMessage = (id) => {
-    const index = messages.findIndex(m => m.id === id);
-    if (index !== -1) {
-        messages.splice(index, 1);
-        return true;
-    }
-    return false;
+// Delete a message
+const deleteMessage = async (id) => {
+    const result = await Message.findByIdAndDelete(id);
+    return result != null;
 };
 
-//add a label to message per user
-const addLabelToMessageForUser = (messageId, userId, labelId) => {
-    const message = getMessageById(messageId);
+// Add a label to a message for a user
+const addLabelToMessageForUser = async (messageId, userId, labelId) => {
+    const message = await Message.findById(messageId);
     if (!message) return false;
 
-    if (!message.labels[userId]) {
-        message.labels[userId] = [];
-    }
+    const userLabels = message.labels.get(userId.toString()) || [];
 
-    if (!message.labels[userId].includes(labelId)) {
-        message.labels[userId].push(labelId);
+    if (!userLabels.includes(labelId)) {
+        userLabels.push(labelId);
+        message.labels.set(userId.toString(), userLabels);
+        await message.save();
     }
 
     return true;
 };
 
-// remove a label from message per user
-const removeLabelFromMessageForUser = (messageId, userId, labelId) => {
-    const message = getMessageById(messageId);
+// Remove a label from a message for a user
+const removeLabelFromMessageForUser = async (messageId, userId, labelId) => {
+    const message = await Message.findById(messageId);
     if (!message) return false;
 
-    if (!message.labels[userId]) {
-        return false;
-    }
+    const userLabels = message.labels.get(userId.toString());
+    if (!userLabels) return false;
 
-    const index = message.labels[userId].indexOf(labelId);
-    if (index === -1) {
-        // the message isnt labeled at this label
-        return false;
-    }
+    const index = userLabels.indexOf(labelId);
+    if (index === -1) return false;
 
-    // removing a label from message
-    message.labels[userId].splice(index, 1);
+    userLabels.splice(index, 1);
+    message.labels.set(userId.toString(), userLabels);
+    await message.save();
 
     return true;
 };

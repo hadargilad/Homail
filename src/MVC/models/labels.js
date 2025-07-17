@@ -1,70 +1,68 @@
-let idCounter = 8;
-const FIXED_LABEL_IDS = {
-  "inbox": 1,
-  "starred": 2,
-  "for further treatment": 3,
-  "important": 4,
-  "sent": 5,
-  "drafts": 6,
-  "trash": 7,
-  "spam":8
-};
+const { Label, FIXED_LABEL_IDS } = require('../schemas/labelsSchema');
 
-const labels = []
+async function getAllLabels(userId) {
+  return await Label.find({ userId }).lean();
+}
 
-const getAllLabels = () => labels
+async function getLabel(id, userId) {
+  return await Label.findOne({ id, userId }).lean();
+}
 
-const getLabel = (id) => labels.find(a => a.id === id)
-
-const createLabel = (name, userId) => {
+async function createLabel(name, userId) {
   const lowerName = name.toLowerCase();
   const fixedId = FIXED_LABEL_IDS[lowerName] ?? null;
 
-  const id = fixedId !== null ? fixedId : ++idCounter;
-  const newLabel = { id, name, userId };
+  let id;
 
-  labels.push(newLabel);
-
-  if (fixedId === null) {
-    idCounter = Math.max(idCounter, id); 
+  if (fixedId !== null) {
+    id = fixedId;
+    const exists = await Label.findOne({ id, userId });
+    if (exists) return exists.toObject();
+  } else {
+    const maxLabel = await Label.find({ userId }).sort({ id: -1 }).limit(1);
+    const currentMax = maxLabel.length > 0 ? maxLabel[0].id : 8;
+    id = currentMax + 1;
   }
 
-  return newLabel;
-}
-
-const labelExistsByName = (name, userId) => {
-  return labels.some(
-    (label) =>
-      label.userId === userId &&
-      label.name.toLowerCase() === name.toLowerCase()
-  );
-};
-
-function deleteLabel(id) {
-  const index = labels.findIndex(label => label.id === id);
-  if (index !== -1) {
-    labels.splice(index, 1); // remove 1 item at that index
-    return true;
+  const existsByName = await labelExistsByName(name, userId);
+  if (existsByName) {
+    throw new Error('Label with this name already exists for the user');
   }
-  return false; // not found
+
+  const newLabel = new Label({ id, name, userId });
+  await newLabel.save();
+
+  return newLabel.toObject();
 }
 
-function patchLabel(id, newName) {
-  const index = labels.findIndex(label => label.id === id);
-  if (index !== -1) {
-    labels[index].name = newName;
-    return labels[index];
-  }
-  return null; 
+async function labelExistsByName(name, userId) {
+  return await Label.exists({
+    userId,
+    name: { $regex: new RegExp(`^${name}$`, 'i') }
+  });
 }
 
-const getLabelIdByNameForUser = (userId, name) => {
-  const lower = name.toLowerCase();
-  const label = labels.find(l =>
-    String(l.userId) === String(userId) && l.name.toLowerCase() === lower
-  );
+async function deleteLabel(id, userId) {
+  const result = await Label.deleteOne({ id, userId });
+  return result.deletedCount > 0;
+}
+
+async function patchLabel(id, userId, newName) {
+  const label = await Label.findOne({ id, userId });
+  if (!label) return null;
+
+  label.name = newName;
+  await label.save();
+  return label.toObject();
+}
+
+async function getLabelIdByNameForUser(userId, name) {
+  const label = await Label.findOne({
+    userId,
+    name: { $regex: new RegExp(`^${name}$`, 'i') }
+  });
   return label ? label.id : null;
-};
+}
 
 module.exports = {
   getAllLabels,

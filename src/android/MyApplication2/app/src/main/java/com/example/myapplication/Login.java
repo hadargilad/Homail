@@ -6,6 +6,7 @@ import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,6 +14,9 @@ import android.widget.EditText;
 import android.widget.Button;
 import android.widget.Toast;
 import androidx.navigation.fragment.NavHostFragment;
+
+import com.example.myapplication.api.ApiClient;
+import com.example.myapplication.api.ApiService;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -27,12 +31,9 @@ import retrofit2.Response;
  */
 public class Login extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
     private static final String ARG_PARAM1 = "param1";
     private static final String ARG_PARAM2 = "param2";
 
-    // TODO: Rename and change types of parameters
     private String mParam1;
     private String mParam2;
 
@@ -40,15 +41,6 @@ public class Login extends Fragment {
         // Required empty public constructor
     }
 
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment Login.
-     */
-    // TODO: Rename and change types and number of parameters
     public static Login newInstance(String param1, String param2) {
         Login fragment = new Login();
         Bundle args = new Bundle();
@@ -66,6 +58,7 @@ public class Login extends Fragment {
             mParam2 = getArguments().getString(ARG_PARAM2);
         }
     }
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -75,13 +68,7 @@ public class Login extends Fragment {
         EditText passwordEditText = root.findViewById(R.id.passwordEditText);
         Button loginButton = root.findViewById(R.id.loginButton);
 
-        // Set up Retrofit
-        Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl("http://10.0.2.2:3000/")  // Android emulator → host machine
-                .addConverterFactory(GsonConverterFactory.create())
-                .build();
-
-        ApiService apiService = retrofit.create(ApiService.class);
+        ApiService apiService = ApiClient.getApiService();
 
         loginButton.setOnClickListener(v -> {
             String email = emailEditText.getText().toString().trim();
@@ -100,25 +87,37 @@ public class Login extends Fragment {
                         SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
                         prefs.edit().putString("jwt_token", token).apply();
 
+                        Toast.makeText(getContext(), "Saved token: " + token, Toast.LENGTH_SHORT).show();
+                        Log.d("JWT_DEBUG", "Saved token to SharedPreferences: " + token);
+
                         Toast.makeText(getContext(), "Login Success!", Toast.LENGTH_SHORT).show();
 
                         NavHostFragment.findNavController(Login.this)
                                 .navigate(R.id.nav_inbox);
-                    }
-                    else {
-                        Toast.makeText(getContext(), "Login failed", Toast.LENGTH_SHORT).show();
+                    } else {
+                        int code = response.code();
+                        String errorMsg = "Unknown error";
+
+                        try {
+                            if (response.errorBody() != null) {
+                                errorMsg = response.errorBody().string();
+                            }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+
+                        Toast.makeText(getContext(), "Login failed: HTTP " + code + "\n" + errorMsg, Toast.LENGTH_LONG).show();
                     }
                 }
 
                 @Override
                 public void onFailure(Call<LoginResponse> call, Throwable t) {
-                    Toast.makeText(getContext(), "Error: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                    Toast.makeText(getContext(), "Network error: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                    t.printStackTrace();
                 }
             });
         });
 
         return root;
     }
-
-
 }
