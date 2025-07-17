@@ -1,23 +1,40 @@
 const { getMessageById, editMessage, getAllMessages } = require('../models/mails');
 const { checkUrlInBlacklistInText } = require('../utils/UrlChecker');
-const { getUserByEmail, getUser } = require('../models/users');
+const { getUserByEmail } = require('../models/users');
 
 const DRAFT_LABEL = 6;
 
-exports.getAllDrafts = (req, res) => {
+exports.getAllDrafts = async (req, res) => {
   const userId = req.user.id;
-  const drafts = getAllMessages().filter(
-    m => m.sender === userId && (m.labels?.[userId] || []).includes(DRAFT_LABEL)
+
+  if (!userId) {
+    return res.status(401).json({ error: 'Unauthorized: invalid token payload' });
+  }
+
+
+  const allMessages = await getAllMessages();
+  const drafts = allMessages.filter(
+    m => String(m.sender) === String(userId) && (m.labels?.[String(userId)] ?? []).includes(DRAFT_LABEL)
   );
+
   return res.status(200).json(drafts);
 };
 
-exports.getDraftById = (req, res) => {
+exports.getDraftById = async (req, res) => {
   const userId = req.user.id;
-  const id = parseInt(req.params.id);
-  const message = getMessageById(id);
+  const id = req.params.id; 
 
-  if (!message || message.sender !== userId || !(message.labels?.[userId] || []).includes(DRAFT_LABEL)) {
+  if (!userId) {
+    return res.status(401).json({ error: 'Unauthorized: invalid token payload' });
+  }
+
+  const message = await getMessageById(id);
+
+  if (
+    !message ||
+    String(message.sender) !== String(userId) ||
+    !(message.labels?.[String(userId)] ?? []).includes(DRAFT_LABEL)
+  ) {
     return res.status(404).json({ error: 'Draft not found' });
   }
 
@@ -26,10 +43,19 @@ exports.getDraftById = (req, res) => {
 
 exports.updateDraft = async (req, res) => {
   const userId = req.user.id;
-  const id = parseInt(req.params.id);
-  const message = getMessageById(id);
+  const id = req.params.id;
 
-  if (!message || message.sender !== userId || !(message.labels?.[userId] || []).includes(DRAFT_LABEL)) {
+  if (!userId) {
+    return res.status(401).json({ error: 'Unauthorized: invalid token payload' });
+  }
+
+  const message = await getMessageById(id);
+
+  if (
+    !message ||
+    String(message.sender) !== String(userId) ||
+    !(message.labels?.[String(userId)] ?? []).includes(DRAFT_LABEL)
+  ) {
     return res.status(404).json({ error: 'Draft not found' });
   }
 
@@ -39,17 +65,26 @@ exports.updateDraft = async (req, res) => {
 
   if (recipients !== undefined) {
     const emails = recipients.trim().split(/\s+/);
-    // detect any invalid emails
-    const invalid = emails.filter(email => !getUserByEmail(email));
+
+    
+    const invalid = [];
+    const recipientIds = [];
+
+    for (const email of emails) {
+      const user = await getUserByEmail(email);
+      if (!user) invalid.push(email);
+      else recipientIds.push(user._id);
+    }
+
     if (invalid.length) {
       return res.status(400).json({
         code: 'RECIPIENT_NOT_FOUND',
-        message: `One or more of the recipients don't exist: ${invalid.join(', ')}`
+        message: `One or more of the recipients don't exist: ${invalid.join(', ')}`,
       });
     }
 
-    updatedRecipients = emails.map(email => getUserByEmail(email).id);
-   }
+    updatedRecipients = recipientIds;
+  }
 
   if (subject !== undefined && !subject.trim()) {
     return res.status(400).json({ error: 'Subject cannot be empty' });
@@ -57,20 +92,33 @@ exports.updateDraft = async (req, res) => {
 
   const textToCheck = (subject ?? message.subject) + ' ' + (body ?? message.body);
   const isClean = await checkUrlInBlacklistInText(textToCheck);
+
   if (!isClean) {
     return res.status(400).json({ error: 'Draft contains blacklisted URL(s)' });
   }
 
-  const updated = editMessage(id, { subject, body, recipients: updatedRecipients });
+  const updates = { subject, body, recipients: updatedRecipients };
+
+  const updated = await editMessage(id, updates);
+
   return updated ? res.status(204).end() : res.status(500).json({ error: 'Failed to update draft' });
 };
 
 exports.sendDraft = async (req, res) => {
   const userId = req.user.id;
-  const id = parseInt(req.params.id);
-  const message = getMessageById(id);
+  const id = req.params.id;
 
-  if (!message || message.sender !== userId || !(message.labels?.[userId] || []).includes(DRAFT_LABEL)) {
+  if (!userId) {
+    return res.status(401).json({ error: 'Unauthorized: invalid token payload' });
+  }
+
+  const message = await getMessageById(id);
+
+  if (
+    !message ||
+    String(message.sender) !== String(userId) ||
+    !(message.labels?.[String(userId)] ?? []).includes(DRAFT_LABEL)
+  ) {
     return res.status(404).json({ error: 'Draft not found' });
   }
 
@@ -78,17 +126,22 @@ exports.sendDraft = async (req, res) => {
   const body = message.body || '';
   const isClean = await checkUrlInBlacklistInText(subject + ' ' + body);
 
-  // Remove label 6 (draft), add 5 (sent)
-  message.labels[userId] = message.labels[userId].filter(l => l !== DRAFT_LABEL);
-  if (!message.labels[userId].includes(5)) message.labels[userId].push(5); // Sent
+  
+  let userLabels = message.labels.get(String(userId)) || [];
+  userLabels = userLabels.filter(l => l !== DRAFT_LABEL);
+  if (!userLabels.includes(5)) userLabels.push(5);
+  message.labels.set(String(userId), userLabels);
 
-  // Add inbox or spam label to each recipient
-  message.recipients.forEach(rid => {
-    if (!message.labels[rid]) message.labels[rid] = [];
-    if (!message.labels[rid].includes(isClean ? 1 : 8)) {
-      message.labels[rid].push(isClean ? 1 : 8); // Inbox or Spam
+  
+  for (const rid of message.recipients) {
+    let recipientLabels = message.labels.get(String(rid)) || [];
+    if (!recipientLabels.includes(isClean ? 1 : 8)) {
+      recipientLabels.push(isClean ? 1 : 8);
     }
-  });
+    message.labels.set(String(rid), recipientLabels);
+  }
+
+  await message.save();
 
   return res.status(204).end();
 };

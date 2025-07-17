@@ -31,7 +31,7 @@
 
     <fragment
         android:id="@+id/nav_inbox"
-        android:name="com.example.myapplication.Inbox"
+        android:name="com.example.myapplication.ui.inbox.InboxFragment"
         android:label="Inbox"
         tools:layout="@layout/fragment_inbox" />
 

@@ -1,4 +1,15 @@
 services:
+  mongodb:
+    image: mongo:6
+    container_name: mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./data/mongodb:/data/db
+    networks:
+      - bloom_net
+
   bloom_server:
     build:
       context: ./src/bloomfilter
@@ -25,8 +36,10 @@ services:
       - BLOOM_HOST=bloom_server
       - BLOOM_PORT=8080
       - SECRET_KEY=${SECRET_KEY}
+      - MONGO_URI=mongodb://mongodb:27017/homail
     depends_on:
       - bloom_server
+      - mongodb
     networks:
       - bloom_net
 
