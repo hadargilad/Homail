@@ -1,33 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
     android:padding="16dp">
 
-    <!-- Your app name in the drawer header -->
-    <TextView
-        android:id="@+id/tv_homail_header"
+    <!-- Vertical stack: app title + dynamic labels -->
+    <LinearLayout
+        android:orientation="vertical"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textAppearance="@style/TextAppearance.AppCompat.Large"
-        android:textStyle="bold"
-        android:paddingBottom="8dp" />
+        android:layout_height="wrap_content">
 
-    <!-- RecyclerView of labels -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_labels"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:overScrollMode="never"/>
+        <!-- Homail title -->
+        <TextView
+            android:id="@+id/tv_homail_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textAppearance="@style/TextAppearance.AppCompat.Large"
+            android:textStyle="bold"
+            android:paddingBottom="8dp"/>
 
-    <!-- Logout button at the bottom -->
-    <Button
-        android:id="@+id/btn_logout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Logout"
-        android:layout_marginTop="8dp"/>
-</LinearLayout>
+        <!-- RecyclerView of labels -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_labels"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:overScrollMode="never"/>
+    </LinearLayout>
+
+</FrameLayout>
