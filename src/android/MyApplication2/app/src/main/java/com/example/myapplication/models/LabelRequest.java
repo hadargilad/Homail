@@ -1,17 +1,30 @@
 package com.example.myapplication.models;
 
+/**
+ * Request body for creating (or updating) a label via the API.
+ */
 public class LabelRequest {
-    private int labelId;
+    private String name;
 
-    public LabelRequest(int labelId) {
-        this.labelId = labelId;
+    /** No‑arg constructor for deserialization */
+    public LabelRequest() { }
+
+    /**
+     * Construct a new LabelRequest.
+     *
+     * @param name the label’s name
+     */
+    public LabelRequest(String name) {
+        this.name = name;
     }
 
-    public int getLabelId() {
-        return labelId;
+    /** @return the label’s name */
+    public String getName() {
+        return name;
     }
 
-    public void setLabelId(int labelId) {
-        this.labelId = labelId;
+    /** @param name the label’s name to set */
+    public void setName(String name) {
+        this.name = name;
     }
 }

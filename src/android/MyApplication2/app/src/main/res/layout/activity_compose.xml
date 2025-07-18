@@ -31,7 +31,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Subject"
-            android:layout_marginTop="8dp" />
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            />
 
         <EditText
             android:id="@+id/bodyEditText"
