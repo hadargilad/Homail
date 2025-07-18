@@ -1,19 +1,8 @@
 services:
-  mongodb:
-    image: mongo:6
-    container_name: mongodb
-    restart: always
-    ports:
-      - "27017:27017"
-    volumes:
-      - ./data/mongodb:/data/db
-    networks:
-      - bloom_net
-
   bloom_server:
     build:
       context: ./src/bloomfilter
-      dockerfile: Dockerfile  # Bloom filter C++ server
+      dockerfile: Dockerfile
     image: bloom
     container_name: bloom_server
     command: ./bloom_server 8080 8 1 2 3
@@ -23,6 +12,16 @@ services:
       - ./data:/app/data
     expose:
       - "8080"
+
+  mongo:
+    image: mongo:6
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - bloom_net
 
   mvc_server:
     build:
@@ -36,14 +35,16 @@ services:
       - BLOOM_HOST=bloom_server
       - BLOOM_PORT=8080
       - SECRET_KEY=${SECRET_KEY}
-      - MONGO_URI=mongodb://mongodb:27017/homail
+      - MONGO_URL=mongodb://mongo:27017/homail
     depends_on:
       - bloom_server
-      - mongodb
+      - mongo
     networks:
       - bloom_net
-
 
 networks:
   bloom_net:
     driver: bridge
+
+volumes:
+  mongo_data:
