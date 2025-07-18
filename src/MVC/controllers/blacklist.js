@@ -1,4 +1,4 @@
-const { addToBlacklist, removeFromBlacklist } = require('../models/blacklist');
+const { addToBlacklist, removeFromBlacklist } = require('../services/blacklist');
 
 exports.createBlacklistEntry = async (req, res) => {
     try {

@@ -30,8 +30,8 @@ function UserProfilePic({ userId, senderName, size = 40 }) {
 }
 
 export default function Inbox({ messages = [], title = '', userId, onEditDraft, onReply, labels = [], currentSidebarLabel,refreshMessages  }) {
-  const [importantEmails, setImportantEmails] = useState(new Set());
-  const [markedImportantEmails, setMarkedImportantEmails] = useState(new Set());
+  const [starredEmailes, setMarkedStarredEmails] = useState(new Set());
+  const [importantEmails, setMarkedImportantEmails] = useState(new Set());
   const [openedEmail, setOpenedEmail] = useState(null);
   const [showLabelModal, setShowLabelModal] = useState(false);
   const [showBulkLabelModal, setShowBulkLabelModal] = useState(false);
@@ -72,44 +72,50 @@ export default function Inbox({ messages = [], title = '', userId, onEditDraft, 
   };
 
   const toggleLabel = async (mailId, labelId, hasLabel) => {
-    const method = hasLabel ? 'DELETE' : 'POST';
-    try {
-      await fetch(`/api/mails/${mailId}/labels`, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ labelId }),
-      });
+  const method = hasLabel ? 'DELETE' : 'POST';
+  try {
+    await fetch(`/api/mails/${mailId}/labels`, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ labelId }),
+    });
 
-      if (labelId === 2) {
-        setImportantEmails((prev) => {
-          const upd = new Set(prev);
-          hasLabel ? upd.delete(mailId) : upd.add(mailId);
-          return upd;
-        });
-      } else if (labelId === 4) {
-        setMarkedImportantEmails((prev) => {
-          const upd = new Set(prev);
-          hasLabel ? upd.delete(mailId) : upd.add(mailId);
-          return upd;
-        });
-      }
-      if (openedEmail?.id === mailId) {
-        const newLabels = new Set(openedEmail.labels?.[userId] || []);
-        hasLabel ? newLabels.delete(labelId) : newLabels.add(labelId);
-        setOpenedEmail((prev) => ({
-          ...prev,
-          labels: { ...prev.labels, [userId]: [...newLabels] },
-        }));
-      }
-    } catch (err) {
-      console.error('Failed to toggle label:', err);
-      setAlertMessage('Error updating label');
+    
+    const labelObj = labels.find((lbl) => lbl._id === labelId);
+    const labelName = labelObj?.name?.toLowerCase();
+
+    if (labelName === 'important') {
+      setMarkedImportantEmails((prev) => {
+        const upd = new Set(prev);
+        hasLabel ? upd.delete(mailId) : upd.add(mailId);
+        return upd;
+      });
+    } else if (labelName === 'starred') {
+      setMarkedStarredEmails((prev) => {
+        const upd = new Set(prev);
+        hasLabel ? upd.delete(mailId) : upd.add(mailId);
+        return upd;
+      });
     }
-    await refreshMessages?.();
-  };
+
+    if (openedEmail?._id === mailId) {
+      const newLabels = new Set(openedEmail.labels?.[userId] || []);
+      hasLabel ? newLabels.delete(labelId) : newLabels.add(labelId);
+      setOpenedEmail((prev) => ({
+        ...prev,
+        labels: { ...prev.labels, [userId]: [...newLabels] },
+      }));
+    }
+  } catch (err) {
+    console.error('Failed to toggle label:', err);
+    setAlertMessage('Error updating label');
+  }
+
+  await refreshMessages?.();
+};
 
   const getMailLabels = async (mailId) => {
   try {
@@ -126,40 +132,52 @@ export default function Inbox({ messages = [], title = '', userId, onEditDraft, 
 
 
   const assignLabelToSelected = async (labelId) => {
-    if (selectedMessages.size === 0) {
-      setAlertMessage('No emails selected');
-      return;
-    }
+  if (selectedMessages.size === 0) {
+    setAlertMessage('No emails selected');
+    return;
+  }
 
-    let labelName = '';
-    if (labelId === 7) labelName = 'trash';
-    if (labelId === 8) labelName = 'spam';
+  const labelObj = labels.find((lbl) => lbl._id === labelId);
+  const labelName = labelObj?.name || 'selected label';
 
-    for (const mailId of selectedMessages) {
-      try {
-        const res = await fetch(`/api/mails/${mailId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
-        const currentLabels = data.labels?.[userId] || [];
+  for (const mailId of selectedMessages) {
+    try {
+      const res = await fetch(`/api/mails/${mailId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      const currentLabels = data.labels?.[userId] || [];
 
-        for (const existingLabel of currentLabels) {
-          if (existingLabel !== labelId) {
-            await toggleLabel(mailId, existingLabel, true);
-          }
+      for (const existingLabel of currentLabels) {
+        if (existingLabel !== labelId) {
+          await toggleLabel(mailId, existingLabel, true);
         }
-        if (!currentLabels.includes(labelId)) {
-          await toggleLabel(mailId, labelId, false);
-        }
-      } catch (err) {
-        console.error(`Failed to move mail ${mailId} to label ${labelId}:`, err);
       }
+      
+      const inboxLabelId = getLabelIdByName('inbox');
+      
+      if (currentLabels.includes(inboxLabelId) && labelId !== inboxLabelId) {
+      await toggleLabel(mailId, inboxLabelId, true);
+       }
+      if (!currentLabels.includes(labelId)) {
+        await toggleLabel(mailId, labelId, false);
+      }
+    } catch (err) {
+      console.error(`Failed to move mail ${mailId} to label ${labelId}:`, err);
     }
+  }
 
-    setSelectedMessages(new Set());
-    setAlertMessage(`Selected emails moved to label ${labelName || labelId}`);
-    await refreshMessages?.();
-  };
+  
+
+  setSelectedMessages(new Set());
+  setAlertMessage(`Selected emails moved to label "${labelName}"`);
+  await refreshMessages?.();
+};
+
+const getLabelIdByName = (name) => {
+  const label = labels.find(l => l.name?.toLowerCase() === name.toLowerCase());
+  return label?._id;
+};
 
   const handleForward = (email) => {
     const forwardSubject = `FW: ${email.subject}`;
@@ -188,11 +206,11 @@ export default function Inbox({ messages = [], title = '', userId, onEditDraft, 
                   hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric', year: 'numeric'
                 })}
               </span>
-              <i className="bi bi-bookmark-dash label-icon" title="Remove label" onClick={() => {   setSelectedMessages(new Set([openedEmail.id]));
+              <i className="bi bi-bookmark-dash label-icon" title="Remove label" onClick={() => {   setSelectedMessages(new Set([openedEmail._id]));
     setShowLabelRemover(true);
   }}
 />
-              <i className="bi bi-bookmark-plus label-icon" onClick={() => {setSelectedMessages(new Set([openedEmail.id])); setShowBulkLabelModal(true)}} title="Assign label" />
+              <i className="bi bi-bookmark-plus label-icon" onClick={() => {setSelectedMessages(new Set([openedEmail._id])); setShowBulkLabelModal(true)}} title="Assign label" />
               <i className="bi bi-arrow-return-right label-icon" strokeWidth={1.5} onClick={() => handleForward(openedEmail)} title="Forward" />
               <i className="bi bi-reply label-icon" onClick={() => onReply?.({ from: openedEmail.senderEmail, subject: openedEmail.subject, body: openedEmail.body })} title="Reply" />
                  
@@ -271,15 +289,16 @@ export default function Inbox({ messages = [], title = '', userId, onEditDraft, 
                 }}
               />
             </div>
-            <div className="bulk-icons">
             <i className="bi bi-trash label-icon"
-              onClick={() => assignLabelToSelected(7)}
-              title="Move to Trash"
-            />
-            <i className="bi bi-exclamation-triangle label-icon"
-              onClick={() => assignLabelToSelected(8)}
-              title="Mark as spam"
-            />
+  onClick={() => assignLabelToSelected(getLabelIdByName('trash'))}
+  title="Move to Trash"
+/>
+<i className="bi bi-exclamation-triangle label-icon"
+  onClick={() => assignLabelToSelected(getLabelIdByName('spam'))}
+  title="Mark as spam"
+/>
+
+
            <i
   className="bi bi-bookmark-dash label-icon"
   onClick={() => {
@@ -302,29 +321,30 @@ export default function Inbox({ messages = [], title = '', userId, onEditDraft, 
               }}
               title="Assign label"
             />
-          </div>
+          
          </div>
 
           <ul className="message-list">
             {paginatedMessages.map((msg) => {
-              const isImportant = importantEmails.has(msg.id);
-              const isMarkedImportant = markedImportantEmails.has(msg.id);
-              const isSelected = selectedMessages.has(msg.id);
-              const isDraft = (msg.labels?.[userId] || []).includes(6);
+              const isImportant = importantEmails.has(msg._id);
+              const isStarred = starredEmailes.has(msg._id);
+              const isSelected = selectedMessages.has(msg._id);
+              const draftLabelId = getLabelIdByName('drafts');
+const isDraft = (msg.labels?.[userId] || []).includes(draftLabelId);
               return (
-                <li key={msg.id} className="message-item message-row" onClick={() => {
+                <li key={msg._id} className="message-item message-row" onClick={() => {
                   const updated = msg.labels?.[userId] || [];
                   setOpenedEmail({ ...msg, labels: { [userId]: updated } });
                 }}>
                   <div className="message-content-wrapper">
                     <div className="message-icons-wrapper" onClick={(e) => e.stopPropagation()}>
                       {isSelected ? (
-                        <i className="bi bi-check-square icon-select" onClick={() => toggleMessageSelection(msg.id)} />
+                        <i className="bi bi-check-square icon-select" onClick={() => toggleMessageSelection(msg._id)} />
                       ) : (
-                        <i className="bi bi-square icon-select" onClick={() => toggleMessageSelection(msg.id)} />
+                        <i className="bi bi-square icon-select" onClick={() => toggleMessageSelection(msg._id)} />
                       )}
-                      <i className={`bi ${isImportant ? 'bi-star-fill icon-star important' : 'bi-star icon-star'}`} onClick={() => toggleLabel(msg.id, 2, isImportant)} />
-                      <i className={`bi ${isMarkedImportant ? 'bi-bookmark-fill icon-label-important marked' : 'bi-bookmark icon-label-important'}`} onClick={() => toggleLabel(msg.id, 4, isMarkedImportant)} />
+                      <i className={`bi ${isStarred ? 'bi-star-fill icon-star important' : 'bi-star icon-star'}`} onClick={() => toggleLabel(msg._id, getLabelIdByName('important'), isImportant)} />
+                      <i className={`bi ${isImportant ? 'bi-bookmark-fill icon-label-important marked' : 'bi-bookmark icon-label-important'}`} onClick={() => toggleLabel(msg._id, getLabelIdByName('starred'), isStarred)} />
                       {isDraft && (
                         <span className="draft-indicator" onClick={() => onEditDraft?.(msg)} title="Edit Draft">
                           <i className="bi bi-pencil draft-icon" style={{ color: '#e32400' }} />

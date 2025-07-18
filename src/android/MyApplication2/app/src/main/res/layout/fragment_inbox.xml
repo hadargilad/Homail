@@ -18,7 +18,7 @@
             android:padding="8dp"
             android:gravity="center_vertical">
 
-            <!-- תיבת החיפוש, תופסת את רוב השורה -->
+
             <androidx.appcompat.widget.SearchView
                 android:id="@+id/searchView"
                 android:layout_width="0dp"
