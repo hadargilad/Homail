@@ -5,6 +5,7 @@ import com.example.myapplication.utils.JwtUtils;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import androidx.navigation.NavOptions;
 
 import androidx.fragment.app.Fragment;
 
@@ -92,8 +93,13 @@ public class Login extends Fragment {
                         Log.d("JWT_DEBUG", "Saved token to SharedPreferences: " + token);
 
 
+                        NavOptions navOptions = new NavOptions.Builder()
+                                .setPopUpTo(R.id.nav_login, true)
+                                .build();
+
                         NavHostFragment.findNavController(Login.this)
-                                .navigate(R.id.nav_inbox);
+                                .navigate(R.id.nav_inbox, null, navOptions);
+
                     } else {
                         int code = response.code();
                         String errorMsg = "Unknown error";

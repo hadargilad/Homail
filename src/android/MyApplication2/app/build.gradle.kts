@@ -50,6 +50,8 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
-
+    implementation(libs.glide)
+    annotationProcessor(libs.glide.compiler)
+    implementation("androidx.cardview:cardview:1.0.0")
 
 }

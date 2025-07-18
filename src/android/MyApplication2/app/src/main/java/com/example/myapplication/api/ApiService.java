@@ -7,6 +7,7 @@ import com.example.myapplication.models.Label;
 import com.example.myapplication.models.CreateEmailRequest;
 import com.example.myapplication.models.LabelRequest;
 import com.example.myapplication.models.SignupRequest;
+import com.example.myapplication.models.User;
 import com.example.myapplication.models.SignupResponse;
 import com.example.myapplication.models.LoginRequest;
 import com.example.myapplication.models.LoginResponse;
@@ -32,6 +33,9 @@ public interface ApiService {
 
     @POST("/api/users")
     Call<SignupResponse> registerUser(@Body SignupRequest signupRequest);
+
+    @GET("api/users/{id}")
+    Call<User> getUser(@Header("Authorization") String authHeader, @Path("id") int id);
 
     @PATCH("api/users/{id}")
     Call<ResponseBody> updateUser(

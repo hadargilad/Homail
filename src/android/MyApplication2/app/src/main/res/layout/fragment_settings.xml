@@ -9,6 +9,17 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <!-- כותרת במרכז -->
+        <TextView
+            android:id="@+id/settingsTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Settings"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginBottom="24dp" />
+
         <EditText
             android:id="@+id/firstNameInput"
             android:layout_width="match_parent"
@@ -58,6 +69,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/rounded_button_blue"
+                android:textColor="@android:color/white"
                 android:text="Save" />
 
             <Button
@@ -65,7 +79,19 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:background="@drawable/rounded_button_blue"
+                android:textColor="@android:color/white"
                 android:text="Cancel" />
         </LinearLayout>
+
+        <!-- כפתור אדום חדש מתחת -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/logoutBtn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Log out"
+            android:textColor="@android:color/white"
+            android:background="@drawable/rounded_button_red"
+            android:layout_marginTop="16dp" />
     </LinearLayout>
 </ScrollView>

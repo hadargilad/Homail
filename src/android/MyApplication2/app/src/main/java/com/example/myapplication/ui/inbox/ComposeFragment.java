@@ -1,4 +1,5 @@
 package com.example.myapplication.ui.inbox;
+
 import okhttp3.ResponseBody;
 
 import android.content.Context;
@@ -25,7 +26,6 @@ import com.example.myapplication.models.CreateEmailRequest;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-import okhttp3.ResponseBody;
 
 public class ComposeFragment extends Fragment {
 
@@ -33,7 +33,6 @@ public class ComposeFragment extends Fragment {
     private EditText subjectEditText;
     private EditText bodyEditText;
     private TextView statusTextView;
-    private Button sendButton, saveDraftButton;
     private ApiService apiService;
     private String token;
 
@@ -48,8 +47,8 @@ public class ComposeFragment extends Fragment {
         subjectEditText = root.findViewById(R.id.subjectEditText);
         bodyEditText = root.findViewById(R.id.bodyEditText);
         statusTextView = root.findViewById(R.id.statusTextView);
-        sendButton = root.findViewById(R.id.sendButton);
-        saveDraftButton = root.findViewById(R.id.saveDraftButton);
+        Button sendButton = root.findViewById(R.id.sendButton);
+        Button saveDraftButton = root.findViewById(R.id.saveDraftButton);
 
         apiService = ApiClient.getApiService();
 
@@ -57,6 +56,32 @@ public class ComposeFragment extends Fragment {
         if (context != null) {
             SharedPreferences prefs = context.getSharedPreferences("auth", Context.MODE_PRIVATE);
             token = prefs.getString("jwt_token", null);
+        }
+
+        // קבלת הפרמטרים מה־Bundle
+        Bundle args = getArguments();
+        if (args != null) {
+            String mode = args.getString("mode"); // "reply" / "forward" / null
+            String from = args.getString("from");
+            String subject = args.getString("subject");
+            String body = args.getString("body");
+
+            if ("reply".equals(mode)) {
+                recipientsEditText.setText(from != null ? from : "");
+                subjectEditText.setText(subject != null ? "Re: " + subject : "");
+                bodyEditText.setText(body != null ? "\n\n--- Original Message ---\n" + body : "");
+            } else if ("forward".equals(mode)) {
+                recipientsEditText.setText("");
+                subjectEditText.setText(subject != null ? "FW: " + subject : "");
+                bodyEditText.setText(body != null
+                        ? "\n\n---------- Forwarded message ----------\nFrom: " + from + "\nSubject: " + subject + "\n\n" + body
+                        : "");
+            } else {
+                // מצב חדש - ריק
+                recipientsEditText.setText("");
+                subjectEditText.setText("");
+                bodyEditText.setText("");
+            }
         }
 
         sendButton.setOnClickListener(v -> sendEmail(false));
@@ -80,7 +105,7 @@ public class ComposeFragment extends Fragment {
         statusTextView.setText("Sending...");
 
         Call<ResponseBody> call = apiService.createMessage("Bearer " + token, request);
-        call.enqueue(new Callback<ResponseBody>() {
+        call.enqueue(new Callback<>() {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 if (response.isSuccessful()) {
