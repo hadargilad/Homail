@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.View;
-import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -37,13 +36,13 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // 1) Set up the Toolbar
+        // 1) Toolbar
         setSupportActionBar(binding.appBarMain.toolbar);
 
         DrawerLayout drawer = binding.drawerLayout;
         NavigationView navigationView = binding.navView;
 
-        // 2) Define top‑level destinations
+        // 2) Top‑level destinations
         mAppBarConfiguration = new AppBarConfiguration.Builder(
                 R.id.nav_home,
                 R.id.nav_gallery,
@@ -53,7 +52,7 @@ public class MainActivity extends AppCompatActivity {
         .setOpenableLayout(drawer)
         .build();
 
-        // 3) Find the NavController
+        // 3) NavController
         NavHostFragment navHostFragment =
             (NavHostFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.nav_host_fragment_content_main);
@@ -63,7 +62,19 @@ public class MainActivity extends AppCompatActivity {
         NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
         NavigationUI.setupWithNavController(navigationView, navController);
 
-        // 5) Prepare ViewModel/Repository
+        // 5) Set up header RecyclerView
+        View header = navigationView.getHeaderView(0);
+        RecyclerView rvLabels = header.findViewById(R.id.rv_labels);
+        rvLabels.setLayoutManager(new LinearLayoutManager(this));
+        LabelAdapter adapter = new LabelAdapter(label -> {
+            Bundle args = new Bundle();
+            args.putInt("labelId", label.getId());
+            navController.navigate(R.id.nav_inbox, args);
+            drawer.close();
+        });
+        rvLabels.setAdapter(adapter);
+
+        // 6) Prepare ViewModel / Repository
         SharedPreferences prefs = getSharedPreferences("auth", Context.MODE_PRIVATE);
         String token = prefs.getString("jwt_token", "");
         LabelRepository repo = new LabelRepository(
@@ -75,25 +86,18 @@ public class MainActivity extends AppCompatActivity {
             new LabelViewModelFactory(repo)
         ).get(LabelViewModel.class);
 
-        // 6) Wire up header RecyclerView
-        View header = navigationView.getHeaderView(0);
-        RecyclerView rvLabels = header.findViewById(R.id.rv_labels);
-        rvLabels.setLayoutManager(new LinearLayoutManager(this));
-        LabelAdapter adapter = new LabelAdapter(label -> {
-            Bundle args = new Bundle();
-            args.putInt("labelId", label.getId());
-            navController.navigate(R.id.nav_inbox, args);
-            drawer.close();
-        });
-        rvLabels.setAdapter(adapter);
+        // 7) Observe labels
         labelViewModel.getLabels().observe(this, adapter::submitList);
 
-        // 7) Handle logout button in header (if you still have one)
-        Button btnLogout = header.findViewById(R.id.btn_logout);
-        btnLogout.setOnClickListener(v -> {
-            labelViewModel.logout();
-            navController.navigate(R.id.nav_login);
-            drawer.close();
+        // 8) Handle bottom‑anchored Logout menu item
+        navigationView.setNavigationItemSelectedListener(item -> {
+            if (item.getItemId() == R.id.nav_logout) {
+                labelViewModel.logout();
+                navController.navigate(R.id.nav_login);
+                drawer.close();
+                return true;
+            }
+            return NavigationUI.onNavDestinationSelected(item, navController);
         });
     }
 
