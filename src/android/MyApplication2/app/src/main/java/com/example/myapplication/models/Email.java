@@ -20,8 +20,10 @@ public class Email {
 
     }
 
+    public Date getDate() { return this.createdAt; }
 
     public int getId() { return id; }
+
     public void setId(int id) { this.id = id; }
 
     public int getSender() { return sender; }

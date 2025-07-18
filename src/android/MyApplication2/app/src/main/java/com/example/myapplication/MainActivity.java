@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -43,27 +42,27 @@ public class MainActivity extends AppCompatActivity {
         DrawerLayout drawer = binding.drawerLayout;
         NavigationView navigationView = binding.navView;
 
-        // 2) Top‐level destinations (replace with your actual IDs)
+        // 2) Top‑level destinations
         mAppBarConfiguration = new AppBarConfiguration.Builder(
                 R.id.nav_home,
                 R.id.nav_gallery,
                 R.id.nav_slideshow,
                 R.id.nav_inbox
         )
-                .setOpenableLayout(drawer)
-                .build();
+        .setOpenableLayout(drawer)
+        .build();
 
         // 3) NavController
         NavHostFragment navHostFragment =
-                (NavHostFragment) getSupportFragmentManager()
-                        .findFragmentById(R.id.nav_host_fragment_content_main);
+            (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.nav_host_fragment_content_main);
         NavController navController = navHostFragment.getNavController();
 
-        // 4) Hook toolbar + drawer + nav
+        // 4) Hook up ActionBar and NavigationView
         NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
         NavigationUI.setupWithNavController(navigationView, navController);
 
-        // 5) Set up the label list in the header
+        // 5) Set up header RecyclerView
         View header = navigationView.getHeaderView(0);
         RecyclerView rvLabels = header.findViewById(R.id.rv_labels);
         rvLabels.setLayoutManager(new LinearLayoutManager(this));
@@ -75,30 +74,29 @@ public class MainActivity extends AppCompatActivity {
         });
         rvLabels.setAdapter(adapter);
 
-        // 6) ViewModel / Repository
+        // 6) Prepare ViewModel / Repository
         SharedPreferences prefs = getSharedPreferences("auth", Context.MODE_PRIVATE);
         String token = prefs.getString("jwt_token", "");
         LabelRepository repo = new LabelRepository(
-                ApiClient.getApiService(),
-                "Bearer " + token
+            ApiClient.getApiService(),
+            "Bearer " + token
         );
         LabelViewModel labelViewModel = new ViewModelProvider(
-                this,
-                new LabelViewModelFactory(repo)
+            this,
+            new LabelViewModelFactory(repo)
         ).get(LabelViewModel.class);
 
+        // 7) Observe labels
         labelViewModel.getLabels().observe(this, adapter::submitList);
 
-        // 7) Handle the bottom‐anchored Logout menu item
+        // 8) Handle bottom‑anchored Logout menu item
         navigationView.setNavigationItemSelectedListener(item -> {
             if (item.getItemId() == R.id.nav_logout) {
-                // Perform your logout
                 labelViewModel.logout();
                 navController.navigate(R.id.nav_login);
                 drawer.close();
                 return true;
             }
-            // Delegate other selections (if you ever add more)
             return NavigationUI.onNavDestinationSelected(item, navController);
         });
     }
@@ -112,10 +110,10 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onSupportNavigateUp() {
         NavHostFragment navHostFragment =
-                (NavHostFragment) getSupportFragmentManager()
-                        .findFragmentById(R.id.nav_host_fragment_content_main);
+            (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.nav_host_fragment_content_main);
         NavController navController = navHostFragment.getNavController();
         return NavigationUI.navigateUp(navController, mAppBarConfiguration)
-                || super.onSupportNavigateUp();
+               || super.onSupportNavigateUp();
     }
 }

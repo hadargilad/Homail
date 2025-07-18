@@ -13,6 +13,8 @@ export default function BulkLabelRemover({
 }) {
   const [existingLabels, setExistingLabels] = useState([]);
   
+  const labelNameById = (id) => labels.find(lbl => lbl._id === id)?.name?.toLowerCase();
+
 
   useEffect(() => {
     const fetchExistingLabels = async () => {
@@ -21,19 +23,22 @@ export default function BulkLabelRemover({
       for (const mailId of selectedMessages) {
         const mailLabels = await getMailLabels(mailId);
         mailLabels.forEach(labelId => {
-          if (![5, 6].includes(labelId)) {
-            labelCount[labelId] = (labelCount[labelId] || 0) + 1;
-          }
-        });
+  const name = labelNameById(labelId);
+  if (!['inbox', 'sent', 'draft'].includes(name)) {
+    labelCount[labelId] = (labelCount[labelId] || 0) + 1;
+  }
+});
       }
 
-      const filteredLabels = labels.filter(label => labelCount[label.id]);
+      const filteredLabels = labels.filter(label => labelCount[label._id]);
       setExistingLabels(filteredLabels);
     };
 
     fetchExistingLabels();
   }, [selectedMessages, labels, getMailLabels]);
 
+
+  
   const handleRemove = async (labelId, labelName) => {
   let count = 0;
   for (const mailId of selectedMessages) {
@@ -55,8 +60,8 @@ export default function BulkLabelRemover({
       <ul className="bulk-label-list">
         {existingLabels.map(label => (
           <li
-            key={label.id}
-            onClick={() => handleRemove(label.id, label.name)}
+            key={label._id}
+            onClick={() => handleRemove(label._id, label.name)}
             className="bulk-label-option"
           >
             <span className={`label-icon ${label.name.toLowerCase()}-icon`}>

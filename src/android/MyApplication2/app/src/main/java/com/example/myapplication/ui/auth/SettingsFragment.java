@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
+import androidx.navigation.Navigation;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -106,7 +107,30 @@ public class SettingsFragment extends Fragment {
         });
 
         cancelBtn.setOnClickListener(v -> requireActivity().getSupportFragmentManager().popBackStack());
+        Button logoutBtn = view.findViewById(R.id.logoutBtn);
 
+        logoutBtn.setOnClickListener(v -> {
+            // מחיקת token ו userId מה SharedPreferences
+            if (getContext() != null) {
+                SharedPreferences prefs = getContext().getSharedPreferences("auth", Context.MODE_PRIVATE);
+                SharedPreferences.Editor editor = prefs.edit();
+                editor.remove("jwt_token");
+                editor.remove("userId");
+                editor.apply();
+            }
+
+            // ניווט לפרגמנט ה-Login וניקוי ה-back stack כדי למנוע חזרה
+            if (getActivity() != null) {
+                // אם אתה משתמש ב-Navigation Component:
+                Navigation.findNavController(v).navigate(
+                        R.id.nav_login,
+                        null,
+                        new androidx.navigation.NavOptions.Builder()
+                                .setPopUpTo(R.id.mobile_navigation, true) // מנקה את כל ה-back stack עד ל-root (תתאם לפי ה-id שלך)
+                                .build()
+                );
+            }
+        });
         return view;
     }
 }
