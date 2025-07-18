@@ -61,7 +61,7 @@ public class EmailDetailFragment extends Fragment {
 
         replyButton.setOnClickListener(v -> {
             Bundle bundle = buildBundle("reply");
-            Navigation.findNavController(requireView()).navigate(R.id.action_emailDetail_to_compose, bundle);
+            Navigation.findNavController(requireView()).navigate(R.id.composeFragment, bundle);
         });
 
         forwardButton.setOnClickListener(v -> {

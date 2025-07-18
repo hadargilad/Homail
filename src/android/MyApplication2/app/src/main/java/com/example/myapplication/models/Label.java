@@ -1,3 +1,5 @@
+// File: app/src/main/java/com/example/myapplication/models/Label.java
+
 package com.example.myapplication.models;
 
 import androidx.annotation.DrawableRes;
@@ -12,7 +14,7 @@ public class Label {
     private int unreadCount;
     private @DrawableRes int iconRes;
 
-    /** No-arg constructor for deserialization */
+    /** No‑arg constructor for Retrofit/Gson */
     public Label() { }
 
     public Label(int id, String name, int unreadCount, @DrawableRes int iconRes) {
@@ -30,6 +32,7 @@ public class Label {
         this.id = id;
     }
 
+    @NonNull
     public String getName() {
         return name;
     }
@@ -46,12 +49,25 @@ public class Label {
         this.unreadCount = unreadCount;
     }
 
-    public int getIconRes() {
+    /** Returns the drawable resource ID for this label’s icon */
+    public @DrawableRes int getIconRes() {
         return iconRes;
     }
 
     public void setIconRes(@DrawableRes int iconRes) {
         this.iconRes = iconRes;
+    }
+
+    /**
+     * Adapter-friendly alias for the icon resource.
+     */
+    public @DrawableRes int getIconResId() {
+        return iconRes;
+    }
+
+    /** Adapter-friendly alias for the unread count */
+    public int getCount() {
+        return unreadCount;
     }
 
     @Override
@@ -62,7 +78,9 @@ public class Label {
         return id == other.id
                 && unreadCount == other.unreadCount
                 && iconRes == other.iconRes
-                && (name != null ? name.equals(other.name) : other.name == null);
+                && (name != null
+                ? name.equals(other.name)
+                : other.name == null);
     }
 
     @Override
