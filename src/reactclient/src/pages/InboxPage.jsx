@@ -105,11 +105,11 @@ useEffect(() => {
           })
           .then(data => {
             setUserInfo({
-              id: data.id,
-              firstName: data.firstName || '',
-              lastName: data.lastName || '',
-              profilePicUrl: data.profilePicUrl || '',
-            });
+  id: data._id,
+  firstName: data.firstName || '',
+  lastName: data.lastName || '',
+  profilePicUrl: data.profilePicUrl || '',
+});
           });
       }
     } catch (e) {

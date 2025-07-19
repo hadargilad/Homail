@@ -1,3 +1,4 @@
+const { Types } = require('mongoose');
 const {
   getAllMessages,
   getMessageById,
@@ -7,122 +8,91 @@ const {
   searchMessages,
   addLabelToMessageForUser,
   removeLabelFromMessageForUser
-} = require('../models/mails');
+} = require('../services/mails');
 
-const { getUserByEmail, getUser } = require('../models/users');
+const { getUserByEmail, getUser } = require('../services/users');
 const { checkUrlInBlacklistInText } = require('../utils/UrlChecker');
-const { getLabelIdByNameForUser } = require('../models/labels');
-const { addToBlacklist, removeFromBlacklist } = require('../models/blacklist');
-const mongoose = require('mongoose');
+const { getLabelIdByNameForUser, getLabel } = require('../services/labels');
+const { addToBlacklist, removeFromBlacklist } = require('../services/blacklist');
 
-// Get all messages (incoming + outgoing)
 exports.getAllMessages = async (req, res) => {
   const userId = req.user.id;
-  if (!userId) {
-    return res.status(401).json({ error: 'Unauthorized: invalid token payload' });
-  }
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
-  
   const all = await getAllMessages();
-
-  
-  const userIdStr = userId.toString();
-
-
-  const filtered = all.filter(m => {
-    const senderIdStr = m.sender.toString();
-    const recipientIdsStr = m.recipients.map(r => r.toString());
-    return senderIdStr === userIdStr || recipientIdsStr.includes(userIdStr);
-  });
-
+  const filtered = all.filter(m =>
+    m.sender.toString() === userId ||
+    m.recipients.map(r => r.toString()).includes(userId)
+  );
   return res.status(200).json(filtered);
 };
 
-// Get specific message by ID
 exports.getMessageById = async (req, res) => {
   const userId = req.user.id;
-  if (!userId) {
-    return res.status(401).json({ error: 'Unauthorized: invalid token payload' });
-  }
-
   const id = req.params.id;
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    return res.status(400).json({ error: 'Invalid message ID' });
-  }
+
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
   const message = await getMessageById(id);
-  if (!message) {
-    return res.status(404).json({ error: 'Message not found' });
-  }
-
-  const userIdStr = userId.toString();
-  const senderIdStr = message.sender.toString();
-  const recipientIdsStr = message.recipients.map(r => r.toString());
-
-  if (senderIdStr !== userIdStr && !recipientIdsStr.includes(userIdStr)) {
+  if (!message || (
+    message.sender.toString() !== userId &&
+    !message.recipients.map(r => r.toString()).includes(userId)
+  )) {
     return res.status(404).json({ error: 'Message not found' });
   }
 
   return res.status(200).json(message);
 };
 
-// Create new message
 exports.createMessage = async (req, res) => {
   const userId = req.user.id;
-  if (!userId) {
-    return res.status(401).json({ error: 'Unauthorized: invalid token payload' });
-  }
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
   const { recipient, subject, body, saveAsDraft } = req.body;
   if (!recipient || !subject || !subject.trim()) {
-    return res.status(400).json({ error: 'Recipient and subject are required and cannot be empty' });
+    return res.status(400).json({ error: 'Recipient and subject are required' });
   }
 
   const bodyText = typeof body === 'string' ? body : '';
-
-  // parse recipients, convert emails to user IDs asynchronously
   const emailList = recipient.trim().split(/\s+/);
-
-  // קבלת כל המשתמשים לפי מיילים במקביל
   const users = await Promise.all(emailList.map(email => getUserByEmail(email)));
-  const invalid = [];
-  const recipientIds = [];
-  users.forEach((user, idx) => {
-    if (!user) invalid.push(emailList[idx]);
-    else recipientIds.push(user._id);
-  });
+  const invalidEmails = users
+    .map((user, i) => ({ user, email: emailList[i] }))
+    .filter(({ user }) => !user)
+    .map(({ email }) => email);
 
-  if (invalid.length) {
+  if (invalidEmails.length) {
     return res.status(400).json({
       code: 'RECIPIENT_NOT_FOUND',
-      message: `One or more of the recipients don't exist: ${invalid.join(', ')}`
+      message: `Invalid recipients: ${invalidEmails.join(', ')}`
     });
   }
 
-  const senderUser = await getUser(userId);
-  const senderName = `${senderUser.firstName} ${senderUser.lastName}`;
-
+  const recipientIds = users.map(u => u._id);
+  const sender = await getUser(userId);
+  const senderName = `${sender.firstName} ${sender.lastName}`;
   const isClean = await checkUrlInBlacklistInText(subject + ' ' + bodyText);
 
   const labels = {};
-
   if (saveAsDraft) {
-    labels[userId] = [6]; // Draft
+    const draftId = await getLabelIdByNameForUser(userId, 'Drafts');
+    labels[userId] = [draftId];
   } else {
-    labels[userId] = [5]; // Sent
+    const sentId = await getLabelIdByNameForUser(userId, 'Sent');
+    labels[userId] = [sentId];
 
-    recipientIds.forEach(rid => {
-      const ridStr = rid.toString();
-      if (!labels[ridStr]) labels[ridStr] = [];
-      labels[ridStr].push(isClean ? 1 : 8);
-
-      if (ridStr === userId.toString() && !labels[userId].includes(isClean ? 1 : 8)) {
-        labels[userId].push(isClean ? 1 : 8);
+    const inboxOrSpam = isClean ? 'Inbox' : 'Spam';
+    for (const rid of recipientIds) {
+      const lid = await getLabelIdByNameForUser(rid, inboxOrSpam);
+      if (!labels[rid]) labels[rid] = [];
+      labels[rid].push(lid);
+      if (rid.toString() === userId && !labels[userId].includes(lid)) {
+        labels[userId].push(lid);
       }
-    });
+    }
   }
 
-  const newMessage = await createMessage({
+  const message = await createMessage({
     sender: userId,
     senderName,
     recipients: recipientIds,
@@ -131,203 +101,149 @@ exports.createMessage = async (req, res) => {
     labels
   });
 
-  return res.status(201).location(`/api/inbox/${newMessage._id}`).end();
+  return res.status(201).location(`/api/inbox/${message._id}`).end();
 };
 
-// Edit message
 exports.editMessage = async (req, res) => {
   const userId = req.user.id;
-  if (!userId) {
-    return res.status(401).json({ error: 'Unauthorized: invalid token payload' });
-  }
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
-  const id = req.params.id;
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    return res.status(400).json({ error: 'Invalid message ID' });
-  }
-
-  const message = await getMessageById(id);
-  if (!message) {
-    return res.status(404).json({ error: 'Message not found' });
-  }
-
-  if (message.sender.toString() !== userId.toString()) {
-    return res.status(403).json({ error: 'Only sender can edit the message' });
+  const message = await getMessageById(req.params.id);
+  if (!message || message.sender.toString() !== userId) {
+    return res.status(404).json({ error: 'Message not found or permission denied' });
   }
 
   const updates = {};
-
-  if (req.body.recipients !== undefined) {
-    const recipientEmails = req.body.recipients.trim().split(/\s+/).filter(e => e.length > 0);
-    const users = await Promise.all(recipientEmails.map(email => getUserByEmail(email)));
-    const recipientIds = users.filter(u => u).map(u => u._id);
-    updates.recipients = recipientIds;
+  if (req.body.recipients) {
+    const emails = req.body.recipients.trim().split(/\s+/);
+    const users = await Promise.all(emails.map(getUserByEmail));
+    updates.recipients = users.filter(Boolean).map(u => u._id);
   }
 
   if (req.body.subject !== undefined) {
-    if (!req.body.subject.trim()) {
-      return res.status(400).json({ error: 'Subject cannot be empty' });
-    }
+    if (!req.body.subject.trim()) return res.status(400).json({ error: 'Empty subject' });
     updates.subject = req.body.subject;
   }
 
-  if (req.body.body !== undefined && typeof req.body.body === 'string') {
-    updates.body = req.body.body;
-  }
+  if (typeof req.body.body === 'string') updates.body = req.body.body;
 
-  await editMessage(id, updates);
+  await editMessage(req.params.id, updates);
   return res.status(204).end();
 };
 
-// Search messages
-exports.searchMessages = async (req, res) => {
-  const userId = req.user.id;
-  if (!userId) {
-    return res.status(401).json({ error: 'Unauthorized: invalid token payload' });
-  }
-
-  const query = req.params.query;
-  if (!query) {
-    return res.status(400).json({ error: 'Missing search query' });
-  }
-
-  const allResults = await searchMessages(query);
-
-  const userIdStr = userId.toString();
-
-  const results = allResults.filter(m => {
-    const senderIdStr = m.sender.toString();
-    const recipientsStr = m.recipients.map(r => r.toString());
-    return senderIdStr === userIdStr || recipientsStr.includes(userIdStr);
-  });
-
-  return res.status(200).json(results);
-};
-
-// Delete message
 exports.deleteMessage = async (req, res) => {
   const userId = req.user.id;
-  if (!userId) {
-    return res.status(401).json({ error: 'Unauthorized: invalid token payload' });
-  }
+  if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
-  const id = req.params.id;
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    return res.status(400).json({ error: 'Invalid message ID' });
-  }
-
-  const message = await getMessageById(id);
-  if (!message || message.sender.toString() !== userId.toString()) {
+  const message = await getMessageById(req.params.id);
+  if (!message || message.sender.toString() !== userId) {
     return res.status(404).json({ error: 'Message not found' });
   }
 
-  const success = await deleteMessage(id);
-  if (success) return res.status(204).end();
-  return res.status(500).json({ error: 'Failed to delete message' });
+  const success = await deleteMessage(req.params.id);
+  return success ? res.status(204).end() : res.status(500).json({ error: 'Deletion failed' });
 };
 
-// Add label
 exports.addLabel = async (req, res) => {
   const userId = req.user.id;
-  if (!userId) {
-    return res.status(401).json({ error: 'Unauthorized: invalid token payload' });
-  }
-
+  let { labelId, labelName } = req.body;
   const messageId = req.params.id;
-  if (!mongoose.Types.ObjectId.isValid(messageId)) {
-    return res.status(400).json({ error: 'Invalid message ID' });
+
+  if (!labelId && labelName) {
+    labelId = await getLabelIdByNameForUser(userId, labelName);
+    if (!labelId) return res.status(404).json({ error: 'Label not found by name' });
   }
 
-  const { labelId } = req.body;
-  if (typeof labelId !== 'number') {
-    return res.status(400).json({ error: 'labelId must be a number' });
+  if (!Types.ObjectId.isValid(labelId)) return res.status(400).json({ error: 'Invalid labelId' });
+
+  const label = await getLabel(labelId);
+  if (!label || label.userId.toString() !== userId) {
+    return res.status(404).json({ error: 'Label not found for user' });
   }
 
   const message = await getMessageById(messageId);
-  if (!message) {
-    return res.status(404).json({ error: 'Message not found' });
+  if (!message) return res.status(404).json({ error: 'Message not found' });
+
+  const userLabels = message.labels?.[userId]?.map(id => id.toString()) || [];
+  if ((label.name === 'Spam' || label.name === 'Trash') && userLabels.length > 0) {
+    const inboxId = await getLabelIdByNameForUser(userId, 'Inbox');
+    message.labels[userId] = userLabels.filter(id => id !== inboxId.toString());
   }
 
-  if (labelId === 8 || labelId === 7) {
-    if (message.labels && message.labels[userId]) {
-      message.labels[userId] = message.labels[userId].filter(lid => lid !== 1);
+  if (label.name === 'Spam') {
+
+    for (const existingLabel of userLabels) {
+      await removeLabelFromMessageForUser(messageId, userId, existingLabel);
     }
-  }
 
-  if (labelId === 8) {
-    const urlRegex = /\b((?:https?:\/\/)?(?:www\.)?(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?::\d{1,5})?(?:\/[^\s]*)?)\b/gi;
-    const text = (message.subject || '') + ' ' + (message.body || '');
-    const urls = text.match(urlRegex) || [];
-    urls.forEach(url => addToBlacklist(url));
+
+    const urls = ((message.subject || '') + ' ' + (message.body || '')).match(/\bhttps?:\/\/[^\s]+/gi) || [];
+    urls.forEach(addToBlacklist);
+
+    const success = await addLabelToMessageForUser(messageId, userId, labelId);
+    if (!success) return res.status(500).json({ error: 'Failed to add label' });
+
+    return res.status(204).end();
   }
 
   const success = await addLabelToMessageForUser(messageId, userId, labelId);
-  if (!success) {
-    return res.status(404).json({ error: 'Message not found' });
-  }
+  if (!success) return res.status(500).json({ error: 'Failed to add label' });
 
   return res.status(204).end();
 };
 
-// Remove label
+
 exports.removeLabel = async (req, res) => {
   const userId = req.user.id;
-  if (!userId) {
-    return res.status(401).json({ error: 'Unauthorized: invalid token payload' });
-  }
-
-  const messageId = req.params.id;
-  if (!mongoose.Types.ObjectId.isValid(messageId)) {
-    return res.status(400).json({ error: 'Invalid message ID' });
-  }
-
   const { labelId } = req.body;
-  if (typeof labelId !== 'number') {
-    return res.status(400).json({ error: 'labelId must be a number' });
-  }
+  const messageId = req.params.id;
+
+  if (!Types.ObjectId.isValid(labelId)) return res.status(400).json({ error: 'Invalid labelId' });
 
   const message = await getMessageById(messageId);
-  if (!message) {
-    return res.status(404).json({ error: 'Message not found' });
+  if (!message) return res.status(404).json({ error: 'Message not found' });
+
+  const label = await getLabel(labelId);
+  if (!label || label.userId.toString() !== userId) {
+    return res.status(404).json({ error: 'Label not found for user' });
   }
 
-  if (labelId === 8) {
-    const urlRegex = /\b((?:https?:\/\/)?(?:www\.)?(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?::\d{1,5})?(?:\/[^\s]*)?)\b/gi;
-    const text = (message.subject || '') + ' ' + (message.body || '');
-    const urls = text.match(urlRegex) || [];
-    urls.forEach(url => removeFromBlacklist(url));
+  if (label.name === 'Spam') {
+    const urls = ((message.subject || '') + ' ' + (message.body || '')).match(/\bhttps?:\/\/[^\s]+/gi) || [];
+    urls.forEach(removeFromBlacklist);
   }
 
   const success = await removeLabelFromMessageForUser(messageId, userId, labelId);
-  if (!success) {
-    return res.status(404).json({ error: 'Message not found or label not present' });
-  }
-
-  return res.status(204).end();
+  return success
+    ? res.status(204).end()
+    : res.status(404).json({ error: 'Label not present on message' });
 };
 
-// Get messages by label per user
+exports.searchMessages = async (req, res) => {
+  const userId = req.user.id;
+  const query = req.params.query;
+  if (!userId || !query) return res.status(400).json({ error: 'Invalid search' });
+
+  const all = await searchMessages(query);
+  const filtered = all.filter(m =>
+    m.sender.toString() === userId ||
+    m.recipients.map(r => r.toString()).includes(userId)
+  );
+  return res.status(200).json(filtered);
+};
+
 exports.getMessagesByLabel = async (req, res) => {
   const userId = req.user.id;
-  if (!userId) {
-    return res.status(401).json({ error: 'Unauthorized: invalid token payload' });
-  }
-
   const labelName = req.params.labelName;
-  if (!labelName) {
-    return res.status(400).json({ error: 'Missing label name' });
-  }
+
+  if (!userId || !labelName) return res.status(400).json({ error: 'Missing label/user' });
 
   const labelId = await getLabelIdByNameForUser(userId, labelName);
-  if (!labelId) {
-    return res.status(404).json({ error: `Label '${labelName}' not found for user` });
-  }
+  if (!labelId) return res.status(404).json({ error: `Label '${labelName}' not found` });
 
-  try {
-    const filtered = await getMessagesByLabel(userId, labelId);
-    return res.status(200).json(filtered);
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: 'Server error' });
-  }
+  const all = await getAllMessages();
+  const filtered = all.filter(
+    m => (m.labels?.[userId] ?? []).map(id => id.toString()).includes(labelId.toString())
+  );
+  return res.status(200).json(filtered);
 };

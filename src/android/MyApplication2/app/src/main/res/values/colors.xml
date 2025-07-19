@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Gmail‑style brand colors -->
+    <color name="colorPrimary">#D93025</color>
+    <color name="colorPrimaryDark">#AB0000</color>
+    <color name="colorOnPrimary">#FFFFFF</color>
+
+    <color name="colorSecondary">#4285F4</color>
+    <color name="colorOnSecondary">#FFFFFF</color>
+
+    <color name="colorSurface">#FFFFFF</color>
+    <color name="colorOnSurface">#202124</color>
+
+    <color name="colorError">#B00020</color>
+    <color name="colorOnError">#FFFFFF</color>
+
+    <!-- Original app colors -->
     <color name="purple_200">#FFBB86FC</color>
     <color name="blue">#5e9df5</color>
     <color name="purple_500">#FF6200EE</color>
@@ -8,5 +23,9 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Other definitions -->
     <color name="ic_launcher_background">#FFFFFF</color>
+    <color name="badgeColorLight">#FF5A5F</color>
+    <color name="badgeColorDark">#D81B60</color>
 </resources>

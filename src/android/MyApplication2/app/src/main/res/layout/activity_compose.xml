@@ -27,13 +27,16 @@
             android:inputType="textEmailAddress"
             android:minHeight="48dp" />
 
-        <EditText
-            android:id="@+id/subjectEditText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="Subject"
-            android:minHeight="48dp" />
+      <EditText
+          android:id="@+id/subjectEditText"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="8dp"
+          android:hint="Subject"
+          android:minHeight="48dp"
+          android:paddingTop="12dp"
+          android:paddingBottom="12dp" />
+
 
         <EditText
             android:id="@+id/bodyEditText"

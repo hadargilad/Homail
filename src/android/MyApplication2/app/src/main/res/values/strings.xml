@@ -9,10 +9,10 @@
     <string name="sender_profile_pic">Sender profile picture</string>
     <string name="menu_home">Home</string>
     <string name="menu_gallery">Gallery</string>
-    <string name="menu_slideshow">Slideshow</string>bookmark_icon
+    <string name="menu_slideshow">Slideshow</string>
+    <string name="logout">Logout</string>
     <string name="profile_image">Profile picture</string>
-    <string name="bookmark_icon">Profile picture</string>
-    <!-- TODO: Remove or change this placeholder text -->
+    <string name="bookmark_icon">Bookmark icon</string>
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string-array name="gender_options">
         <item>Select Gender</item>

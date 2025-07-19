@@ -3,11 +3,9 @@ const app = express();
 const path = require('path');
 
 const authenticateJWT = require('./middlewares/auth');
-const mongoose = require('mongoose');
-const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/homail';
-mongoose.connect(mongoUri)
-  .then(() => console.log('MongoDB connected'))
-  .catch(err => console.error('MongoDB connection error:', err));
+
+const connectToMongo = require('./db/mongoose');
+connectToMongo();
 
 app.use(express.json({ limit: '10mb' }));
 

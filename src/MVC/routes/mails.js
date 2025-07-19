@@ -9,11 +9,13 @@ router.get('/', controller.getAllMessages);
 // GET messages matching a search query in any field
 router.get('/search/:query', controller.searchMessages);
 
+//GET all messages for user under his label
+router.get('/label/:labelName', controller.getMessagesByLabel);
+
 // GET a specific message by ID
 router.get('/:id', controller.getMessageById);
 
-//GET all messages for user under his label
-router.get('/label/:labelName', controller.getMessagesByLabel);
+
 
 // POST a new message
 router.post('/', controller.createMessage);

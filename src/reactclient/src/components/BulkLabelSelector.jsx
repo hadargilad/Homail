@@ -28,11 +28,14 @@ export default function BulkLabelSelector({
     // reset internal closing state if needed in the future
   }, [selectedMessages]);
 
+  const draftsLabel = labels.find(label => label.name.toLowerCase() === 'drafts');
+  const draftLabelId = draftsLabel?._id;
+
   const handleToggle = async (labelId, labelName) => {
     // Prevent labeling drafts
     const isDraftSelected = [...selectedMessages].some((mailId) => {
-      const mail = messages.find(m => m.id === mailId);
-      return mail?.labels?.[userId]?.includes(6); // draft label
+      const mail = messages.find(m => m._id === mailId);
+      return mail?.labels?.[userId]?.includes(draftLabelId);// draft label
     });
 
     if (isDraftSelected) {
@@ -43,6 +46,7 @@ export default function BulkLabelSelector({
     const hasLabel = [...selectedMessages].every((mailId) => {
       const mail = messages.find(m => m.id === mailId);
       return mail?.labels?.[userId]?.includes(labelId);
+      
     });
 
     let count = 0;
@@ -65,11 +69,11 @@ export default function BulkLabelSelector({
 
       <ul className="bulk-label-list">
         {labels
-          .filter((label) => ![5, 6].includes(label.id)) // exclude sent, draft
+          .filter((label) => !['sent', 'drafts'].includes(label.name.toLowerCase())) // exclude sent, draft
           .map((label) => (
             <li
-              key={label.id}
-              onClick={() => handleToggle(label.id, label.name)}
+              key={label._id}
+              onClick={() => handleToggle(label._id, label.name)}
               className="bulk-label-option"
             >
               <span className={`label-icon ${label.name.toLowerCase()}-icon`}>
