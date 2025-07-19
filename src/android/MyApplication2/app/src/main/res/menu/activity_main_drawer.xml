@@ -5,16 +5,8 @@
     <group
         android:id="@+id/group_labels"
         android:checkableBehavior="single">
-    </group>
-
     <!--New label button-->
-    <item
-        android:id="@+id/nav_new_label"
-        android:icon="@drawable/ic_add_label"
-        android:title="@string/new_label"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        app:menuGravity="bottom" />
+
+    </group>
 
 </menu>
