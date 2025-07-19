@@ -5,7 +5,9 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.View;
+import android.widget.EditText;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
@@ -28,6 +30,7 @@ public class MainActivity extends AppCompatActivity {
 
     private AppBarConfiguration mAppBarConfiguration;
     private ActivityMainBinding binding;
+    private LabelViewModel labelViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,12 +48,11 @@ public class MainActivity extends AppCompatActivity {
         NavigationView navView = binding.navView;
 
         // 3) NavController from NavHostFragment
-        NavHostFragment navHost =
-                (NavHostFragment) getSupportFragmentManager()
-                        .findFragmentById(R.id.nav_host_fragment_content_main);
+        NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.nav_host_fragment_content_main);
         NavController navController = navHost.getNavController();
 
-        // 4) AppBarConfiguration: only top‑level destinations get the hamburger
+        // 4) AppBarConfiguration: only top-level destinations get the hamburger
         mAppBarConfiguration = new AppBarConfiguration.Builder(
                 R.id.nav_inbox,
                 R.id.settingsFragment
@@ -64,10 +66,9 @@ public class MainActivity extends AppCompatActivity {
 
         // 6) Lock/hide drawer & toolbar on auth screens
         navController.addOnDestinationChangedListener((controller, destination, args) -> {
-            boolean isAuthDest =
-                    destination.getId() == R.id.nav_splash ||
-                            destination.getId() == R.id.nav_login ||
-                            destination.getId() == R.id.nav_register;
+            boolean isAuthDest = destination.getId() == R.id.nav_splash
+                    || destination.getId() == R.id.nav_login
+                    || destination.getId() == R.id.nav_register;
 
             if (isAuthDest) {
                 drawer.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
@@ -85,7 +86,7 @@ public class MainActivity extends AppCompatActivity {
                 ApiClient.getApiService(),
                 "Bearer " + token
         );
-        LabelViewModel labelViewModel = new ViewModelProvider(
+        labelViewModel = new ViewModelProvider(
                 this,
                 new LabelViewModelFactory(repo)
         ).get(LabelViewModel.class);
@@ -95,9 +96,9 @@ public class MainActivity extends AppCompatActivity {
         RecyclerView rvLabels = header.findViewById(R.id.rv_labels);
         rvLabels.setLayoutManager(new LinearLayoutManager(this));
         LabelAdapter adapter = new LabelAdapter(label -> {
-            // navigate to that label’s inbox
+            // navigate to that label’s inbox using the String ID
             Bundle args = new Bundle();
-            args.putInt("labelId", label.getId());
+            args.putString("labelName", label.getName());
             navController.navigate(R.id.nav_inbox, args);
             drawer.close();
         });
@@ -106,11 +107,11 @@ public class MainActivity extends AppCompatActivity {
         // 9) Observe LiveData of labels
         labelViewModel.getLabels().observe(this, adapter::submitList);
 
-        // 10) Handle “Logout” bottom‑anchor menu item
+        // 10) Handle navigation menu clicks
         navView.setNavigationItemSelectedListener(item -> {
-            if (item.getItemId() == R.id.nav_logout) {
-                labelViewModel.logout();
-                navController.navigate(R.id.nav_login);
+            int id = item.getItemId();
+            if (id == R.id.nav_new_label) {
+                showCreateLabelDialog();
                 drawer.close();
                 return true;
             }
@@ -120,19 +121,37 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        // inflate any action‑bar items here
+        // inflate any action-bar items here
         getMenuInflater().inflate(R.menu.main, menu);
         return true;
     }
 
     @Override
     public boolean onSupportNavigateUp() {
-        // handle Up‑button
-        NavHostFragment navHost =
-                (NavHostFragment) getSupportFragmentManager()
-                        .findFragmentById(R.id.nav_host_fragment_content_main);
+        NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.nav_host_fragment_content_main);
         NavController navController = navHost.getNavController();
         return NavigationUI.navigateUp(navController, mAppBarConfiguration)
                 || super.onSupportNavigateUp();
+    }
+
+    /**
+     * Show a dialog for the user to enter a new label name.
+     */
+    private void showCreateLabelDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        View view = getLayoutInflater().inflate(R.layout.dialog_new_label, null);
+        EditText etName = view.findViewById(R.id.etLabelName);
+
+        builder.setTitle("New label")
+                .setView(view)
+                .setPositiveButton("Create", (dialog, which) -> {
+                    String name = etName.getText().toString().trim();
+                    if (!name.isEmpty()) {
+                        labelViewModel.createLabel(name);
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 }

@@ -53,7 +53,13 @@ public class LabelAdapter extends ListAdapter<Label, LabelAdapter.LabelViewHolde
 
         void bind(Label label, Consumer<Label> onClick) {
             name.setText(label.getName());
-            count.setText(String.valueOf(label.getUnreadCount()));
+            int unread = label.getUnreadCount();
+            if (unread > 0) {
+                count.setVisibility(View.VISIBLE);
+                count.setText(String.valueOf(unread));
+            } else {
+                count.setVisibility(View.GONE);
+            }
 
             // pick the right drawable based on the label name:
             int iconRes;
@@ -98,7 +104,7 @@ public class LabelAdapter extends ListAdapter<Label, LabelAdapter.LabelViewHolde
             new DiffUtil.ItemCallback<Label>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull Label oldItem, @NonNull Label newItem) {
-                    return oldItem.getId() == newItem.getId();
+                    return oldItem.getId().equals(newItem.getId());
                 }
 
                 @Override

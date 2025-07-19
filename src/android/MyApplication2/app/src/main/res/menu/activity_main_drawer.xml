@@ -2,11 +2,19 @@
 <menu
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <group
+        android:id="@+id/group_labels"
+        android:checkableBehavior="single">
+    </group>
 
-    <!-- This single item is pinned to the bottom -->
+    <!--New label button-->
     <item
-        android:id="@+id/nav_logout"
-        android:icon="@drawable/ic_logout"
-        android:title="@string/logout"
+        android:id="@+id/nav_new_label"
+        android:icon="@drawable/ic_add_label"
+        android:title="@string/new_label"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         app:menuGravity="bottom" />
+
 </menu>
