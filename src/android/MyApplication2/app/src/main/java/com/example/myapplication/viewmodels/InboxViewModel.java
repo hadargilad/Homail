@@ -15,15 +15,17 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * ViewModel for fetching and exposing the user’s inbox messages.
+ * ViewModel for fetching and exposing the user’s inbox messages, optionally filtered by label.
  */
 public class InboxViewModel extends ViewModel {
-    private final MutableLiveData<List<Email>> emails = new MutableLiveData<>();
+    private final MutableLiveData<List<Email>> emailsLiveData = new MutableLiveData<>();
     private final ApiService apiService = ApiClient.getApiService();
 
-    /** Exposes the LiveData for observing in the UI */
+    /**
+     * Exposes the LiveData for observing in the UI.
+     */
     public LiveData<List<Email>> getEmails() {
-        return emails;
+        return emailsLiveData;
     }
 
     /**
@@ -31,21 +33,46 @@ public class InboxViewModel extends ViewModel {
      * @param token raw JWT token (will be prefixed with "Bearer ")
      */
     public void fetchEmails(String token) {
-        apiService.getAllMessages("Bearer " + token)
+        String authHeader = "Bearer " + token;
+        apiService.getAllMessages(authHeader)
                 .enqueue(new Callback<List<Email>>() {
                     @Override
-                    public void onResponse(Call<List<Email>> call,
-                                           Response<List<Email>> response) {
-                        if (response.isSuccessful()) {
-                            emails.setValue(response.body());
+                    public void onResponse(Call<List<Email>> call, Response<List<Email>> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            emailsLiveData.setValue(response.body());
                         } else {
-                            emails.setValue(null);
+                            emailsLiveData.setValue(null);
                         }
                     }
 
                     @Override
                     public void onFailure(Call<List<Email>> call, Throwable t) {
-                        emails.setValue(null);
+                        emailsLiveData.setValue(null);
+                    }
+                });
+    }
+
+    /**
+     * Fetches all messages for a specific label.
+     * @param token   raw JWT token (will be prefixed with "Bearer ")
+     * @param labelId MongoDB label ID to filter messages
+     */
+    public void fetchEmailsByLabel(String token, String labelId) {
+        String authHeader = "Bearer " + token;
+        apiService.getMessagesByLabel(authHeader, labelId)
+                .enqueue(new Callback<List<Email>>() {
+                    @Override
+                    public void onResponse(Call<List<Email>> call, Response<List<Email>> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            emailsLiveData.setValue(response.body());
+                        } else {
+                            emailsLiveData.setValue(null);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<List<Email>> call, Throwable t) {
+                        emailsLiveData.setValue(null);
                     }
                 });
     }

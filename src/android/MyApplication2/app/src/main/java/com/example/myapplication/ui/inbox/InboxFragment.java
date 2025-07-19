@@ -15,6 +15,9 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
+import androidx.recyclerview.widget.DividerItemDecoration;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,9 +25,6 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.appcompat.widget.SearchView;
-import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
@@ -42,6 +42,9 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
+/**
+ * Fragment displaying emails, optionally filtered by label.
+ */
 public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClickListener {
 
     private InboxViewModel viewModel;
@@ -67,7 +70,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
         String token = prefs.getString("jwt_token", null);
 
-        adapter = new EmailAdapter(this,token);
+        adapter = new EmailAdapter(this, token);
         recyclerView.setAdapter(adapter);
 
         DividerItemDecoration divider = new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL);
@@ -83,32 +86,48 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
             navController.navigate(R.id.action_inbox_to_compose);
         });
 
-        profileCircle.setOnClickListener(v -> {
-            NavController navController = Navigation.findNavController(requireView());
-            navController.navigate(R.id.settingsFragment);
-        });
-
-        profileInitialText.setOnClickListener(v -> {
-            NavController navController = Navigation.findNavController(requireView());
-            navController.navigate(R.id.settingsFragment);
-        });
+        profileCircle.setOnClickListener(v -> navigateToSettings());
+        profileInitialText.setOnClickListener(v -> navigateToSettings());
 
         viewModel = new ViewModelProvider(this).get(InboxViewModel.class);
 
-        ApiService apiService = ApiClient.getApiService();
+        // Read the passed labelName argument
+        final String labelName;
+        if (getArguments() != null && getArguments().getString("labelName") != null) {
+            labelName = getArguments().getString("labelName");
+        } else {
+            labelName = "";
+        }
 
+        ApiService apiService = ApiClient.getApiService();
+        // Fetch emails: by label if provided, otherwise all
         if (token != null) {
-            viewModel.fetchEmails(token);
+            assert labelName != null;
+            if (!labelName.isEmpty()) {
+                viewModel.fetchEmailsByLabel(token, labelName);
+            } else {
+                viewModel.fetchEmails(token);
+            }
             loadUserProfile(token);
         }
 
         viewModel.getEmails().observe(getViewLifecycleOwner(), emails -> {
-            if (emails != null) {
+            TextView emptyView = root.findViewById(R.id.tv_empty);
+            if (emails != null && !emails.isEmpty()) {
+                // populate list
                 adapter.setEmails(emails);
+                recyclerView.setVisibility(View.VISIBLE);
+                emptyView.setVisibility(View.GONE);
+            } else {
+                // show empty state
+                String displayName = labelName.isEmpty() ? "Messages" : labelName;
+                emptyView.setText(labelName + " is empty");
+                recyclerView.setVisibility(View.GONE);
+                emptyView.setVisibility(View.VISIBLE);
             }
         });
 
-        // חיפוש
+        // Search functionality
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
@@ -121,7 +140,12 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
                 if (newText.length() >= 3) {
                     performSearch(newText, token, apiService);
                 } else if (newText.length() == 0) {
-                    viewModel.fetchEmails(token);
+                    // restore original list
+                    if (!labelName.isEmpty()) {
+                        viewModel.fetchEmailsByLabel(token, labelName);
+                    } else {
+                        viewModel.fetchEmails(token);
+                    }
                 }
                 return true;
             }
@@ -130,69 +154,66 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         return root;
     }
 
+    private void navigateToSettings() {
+        NavController navController = Navigation.findNavController(requireView());
+        navController.navigate(R.id.settingsFragment);
+    }
+
     private void loadUserProfile(String token) {
         String userId = JwtUtils.getUserIdFromToken(token);
         if (userId == null) return;
 
-        ApiService apiService = ApiClient.getApiService();
         String authHeader = "Bearer " + token;
-
-        apiService.getUser(authHeader, userId).enqueue(new Callback<User>() {
-            @Override
-            public void onResponse(Call<User> call, Response<User> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    User user = response.body();
-
-                    if (user.getProfilePicUrl() != null && !user.getProfilePicUrl().isEmpty()) {
-                        profileInitialText.setVisibility(View.GONE);
-                        profileCircle.setVisibility(View.VISIBLE);
-
-                        Glide.with(requireContext())
-                                .load(BASE_URL + user.getProfilePicUrl())
-                                .placeholder(R.drawable.circle_gray_bg)
-                                .error(R.drawable.circle_gray_bg)
-                                .circleCrop()
-                                .into(profileCircle);
-                    } else {
-                        // אין תמונה - מציגים את האות הראשונה
-                        profileCircle.setVisibility(View.GONE);
-                        profileInitialText.setVisibility(View.VISIBLE);
-
-                        String firstName = user.getFirstName();
-                        if (firstName != null && !firstName.isEmpty()) {
-                            profileInitialText.setText(firstName.substring(0, 1).toUpperCase());
-                        } else {
-                            profileInitialText.setText("?");
+        ApiClient.getApiService().getUser(authHeader, userId)
+                .enqueue(new Callback<User>() {
+                    @Override
+                    public void onResponse(Call<User> call, Response<User> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            User user = response.body();
+                            if (user.getProfilePicUrl() != null && !user.getProfilePicUrl().isEmpty()) {
+                                profileInitialText.setVisibility(View.GONE);
+                                profileCircle.setVisibility(View.VISIBLE);
+                                Glide.with(requireContext())
+                                        .load(BASE_URL + user.getProfilePicUrl())
+                                        .placeholder(R.drawable.circle_gray_bg)
+                                        .error(R.drawable.circle_gray_bg)
+                                        .circleCrop()
+                                        .into(profileCircle);
+                            } else {
+                                profileCircle.setVisibility(View.GONE);
+                                profileInitialText.setVisibility(View.VISIBLE);
+                                String firstName = user.getFirstName();
+                                profileInitialText.setText(
+                                        (firstName != null && !firstName.isEmpty())
+                                                ? firstName.substring(0,1).toUpperCase(Locale.getDefault())
+                                                : "?"
+                                );
+                            }
                         }
                     }
-                }
-            }
 
-            @Override
-            public void onFailure(Call<User> call, Throwable t) {
-                profileCircle.setVisibility(View.GONE);
-                profileInitialText.setVisibility(View.VISIBLE);
-                profileInitialText.setText("?");
-            }
-        });
+                    @Override
+                    public void onFailure(Call<User> call, Throwable t) {
+                        profileCircle.setVisibility(View.GONE);
+                        profileInitialText.setVisibility(View.VISIBLE);
+                        profileInitialText.setText("?");
+                    }
+                });
     }
 
     private void performSearch(String query, String token, ApiService apiService) {
         if (token == null || query == null || query.trim().isEmpty()) return;
 
         String authHeader = "Bearer " + token;
-
-        apiService.searchMessages(authHeader, query.trim()).enqueue(new Callback<List<Email>>() {
-            @Override
-            public void onResponse(Call<List<Email>> call, Response<List<Email>> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    adapter.setEmails(response.body());
-                }
-            }
-
-            @Override
-            public void onFailure(Call<List<Email>> call, Throwable t) {}
-        });
+        apiService.searchMessages(authHeader, query.trim())
+                .enqueue(new Callback<List<Email>>() {
+                    @Override public void onResponse(Call<List<Email>> call, Response<List<Email>> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            adapter.setEmails(response.body());
+                        }
+                    }
+                    @Override public void onFailure(Call<List<Email>> call, Throwable t) {}
+                });
     }
 
     @Override

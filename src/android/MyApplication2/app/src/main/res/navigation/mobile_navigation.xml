@@ -44,6 +44,10 @@
         <action
             android:id="@+id/action_inbox_to_emailDetail"
             app:destination="@id/emailDetailFragment" />
+        <argument
+            android:name="labelName"
+            app:argType="string"
+            android:defaultValue="" />
     </fragment>
 
     <fragment
