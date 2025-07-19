@@ -98,19 +98,13 @@ public class Label {
         if (this == o) return true;
         if (!(o instanceof Label)) return false;
         Label other = (Label) o;
-        return unreadCount == other.unreadCount
-                && iconRes == other.iconRes
-                && id.equals(other.id)
-                && name.equals(other.name);
+        return id != null && id.equals(other.id);
     }
 
     @Override
     public int hashCode() {
-        int result = id.hashCode();
-        result = 31 * result + name.hashCode();
-        result = 31 * result + unreadCount;
-        result = 31 * result + iconRes;
-        return result;
+        return id != null ? id.hashCode() : 0;
+
     }
 
     @Override
