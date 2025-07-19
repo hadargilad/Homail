@@ -35,7 +35,7 @@ public interface ApiService {
     Call<SignupResponse> registerUser(@Body SignupRequest signupRequest);
 
     @GET("api/users/{id}")
-    Call<User> getUser(@Header("Authorization") String authHeader, @Path("id") int id);
+    Call<User> getUser(@Header("Authorization") String authHeader, @Path("id") String id);
 
     @PATCH("api/users/{id}")
     Call<ResponseBody> updateUser(
@@ -81,11 +81,11 @@ public interface ApiService {
     Call<Label> createLabel(@Header("Authorization") String authHeader, @Body Label label);
 
     @GET("api/labels/{id}")
-    Call<Label> getLabel(@Header("Authorization") String authHeader, @Path("id") int id);
+    Call<Label> getLabel(@Header("Authorization") String authHeader, @Path("id") String id);
 
     @PATCH("api/labels/{id}")
-    Call<Label> patchLabel(@Header("Authorization") String authHeader, @Path("id") int id, @Body Label label);
+    Call<Label> patchLabel(@Header("Authorization") String authHeader, @Path("id") String id, @Body Label label);
 
     @DELETE("api/labels/{id}")
-    Call<Void> deleteLabel(@Header("Authorization") String authHeader, @Path("id") int id);
+    Call<Void> deleteLabel(@Header("Authorization") String authHeader, @Path("id") String id);
 }

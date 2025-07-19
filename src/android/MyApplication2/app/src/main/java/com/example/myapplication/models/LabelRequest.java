@@ -1,17 +1,17 @@
 package com.example.myapplication.models;
 
 public class LabelRequest {
-    private int labelId;
+    private String labelId;
 
-    public LabelRequest(int labelId) {
+    public LabelRequest(String labelId) {
         this.labelId = labelId;
     }
 
-    public int getLabelId() {
+    public String getLabelId() {
         return labelId;
     }
 
-    public void setLabelId(int labelId) {
+    public void setLabelId(String labelId) {
         this.labelId = labelId;
     }
 }

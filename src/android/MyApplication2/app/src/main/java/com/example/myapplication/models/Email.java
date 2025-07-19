@@ -6,15 +6,15 @@ import java.util.List;
 import java.util.Map;
 
 public class Email {
-    private int id;
-    private int sender;
+    private String id;
+    private String sender;
     private String senderName;
     private String senderEmail;
-    private List<Integer> recipients;
+    private List<String> recipients;
     private String subject;
     private String body;
     private Date createdAt;
-    private Map<String, List<Integer>> labels;
+    private Map<String, List<String>> labels;
 
     public Email() {
 
@@ -22,12 +22,12 @@ public class Email {
 
     public Date getDate() { return this.createdAt; }
 
-    public int getId() { return id; }
+    public String getId() { return id; }
 
-    public void setId(int id) { this.id = id; }
+    public void setId(String id) { this.id = id; }
 
-    public int getSender() { return sender; }
-    public void setSender(int sender) { this.sender = sender; }
+    public String getSender() { return sender; }
+    public void setSender(String sender) { this.sender = sender; }
 
     public String getSenderName() { return senderName; }
     public void setSenderName(String senderName) { this.senderName = senderName; }
@@ -35,8 +35,8 @@ public class Email {
     public String getSenderEmail() { return senderEmail; }
     public void setSenderEmail(String senderEmail) { this.senderEmail = senderEmail; }
 
-    public List<Integer> getRecipients() { return recipients; }
-    public void setRecipients(List<Integer> recipients) { this.recipients = recipients; }
+    public List<String> getRecipients() { return recipients; }
+    public void setRecipients(List<String> recipients) { this.recipients = recipients; }
 
     public String getSubject() { return subject; }
     public void setSubject(String subject) { this.subject = subject; }
@@ -47,6 +47,6 @@ public class Email {
     public Date getCreatedAt() { return createdAt; }
     public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
 
-    public Map<String, List<Integer>> getLabels() { return labels; }
-    public void setLabels(Map<String, List<Integer>> labels) { this.labels = labels; }
+    public Map<String, List<String>> getLabels() { return labels; }
+    public void setLabels(Map<String, List<String>> labels) { this.labels = labels; }
 }

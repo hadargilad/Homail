@@ -137,7 +137,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         ApiService apiService = ApiClient.getApiService();
         String authHeader = "Bearer " + token;
 
-        apiService.getUser(authHeader, Integer.parseInt(userId)).enqueue(new Callback<User>() {
+        apiService.getUser(authHeader, userId).enqueue(new Callback<User>() {
             @Override
             public void onResponse(Call<User> call, Response<User> response) {
                 if (response.isSuccessful() && response.body() != null) {
@@ -202,7 +202,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         bundle.putString("senderEmail", email.getSenderEmail());
         bundle.putString("subject", email.getSubject());
         bundle.putString("body", email.getBody());
-        bundle.putInt("senderId", email.getSender());
+        bundle.putString("senderId", email.getSender());
 
         Date date = email.getDate();
         String dateString = "";

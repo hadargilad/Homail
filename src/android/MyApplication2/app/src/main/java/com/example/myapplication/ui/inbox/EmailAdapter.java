@@ -7,6 +7,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Random;
 import java.util.Locale;
 import java.util.Calendar;
 
@@ -139,9 +140,9 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
         }
     }
 
-    private void loadUserProfile(int userId, EmailViewHolder holder) {
+    private void loadUserProfile(String userId, EmailViewHolder holder) {
         ApiService apiService = ApiClient.getApiService();
-        String authHeader = "Bearer " + authToken;  // <-- הוספת טוקן Authorization
+        String authHeader = "Bearer " + authToken;
 
         apiService.getUser(authHeader, userId).enqueue(new Callback<User>() {
             @Override
@@ -162,29 +163,46 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
                                 .circleCrop()
                                 .into(holder.senderProfileImage);
                     } else {
-                        holder.senderProfileImage.setVisibility(View.GONE);
-                        holder.senderInitialText.setVisibility(View.VISIBLE);
-
-                        String firstName = user.getFirstName();
-                        if (firstName != null && !firstName.isEmpty()) {
-                            holder.senderInitialText.setText(firstName.substring(0, 1).toUpperCase());
-                        } else {
-                            holder.senderInitialText.setText("?");
-                        }
+                        showInitialWithRandomBackground(user, holder);
                     }
                 } else {
-                    holder.senderProfileImage.setVisibility(View.GONE);
-                    holder.senderInitialText.setVisibility(View.VISIBLE);
-                    holder.senderInitialText.setText("?");
+                    showInitialWithRandomBackground(null, holder);
                 }
             }
 
             @Override
             public void onFailure(Call<User> call, Throwable t) {
-                holder.senderProfileImage.setVisibility(View.GONE);
-                holder.senderInitialText.setVisibility(View.VISIBLE);
-                holder.senderInitialText.setText("?");
+                showInitialWithRandomBackground(null, holder);
             }
         });
+    }
+
+    private void showInitialWithRandomBackground(User user, EmailViewHolder holder) {
+        holder.senderProfileImage.setVisibility(View.GONE);
+        holder.senderInitialText.setVisibility(View.VISIBLE);
+
+        char initialChar = '?';
+        if (user != null && user.getFirstName() != null && !user.getFirstName().isEmpty()) {
+            initialChar = Character.toUpperCase(user.getFirstName().charAt(0));
+            holder.senderInitialText.setText(String.valueOf(initialChar));
+        } else {
+            holder.senderInitialText.setText("?");
+        }
+
+        int backgroundRes;
+        if (initialChar >= 'A' && initialChar <= 'F') {
+            backgroundRes = R.drawable.circle_blue_bg;
+        } else if (initialChar >= 'G' && initialChar <= 'L') {
+            backgroundRes = R.drawable.circle_red_bg;
+        } else if (initialChar >= 'M' && initialChar <= 'R') {
+            backgroundRes = R.drawable.circle_green_bg;
+        } else if (initialChar >= 'S' && initialChar <= 'Z') {
+            backgroundRes = R.drawable.circle_gray_bg;
+        } else {
+            // תו מיוחד או משהו לא מזוהה – ברירת מחדל
+            backgroundRes = R.drawable.circle_gray_bg;
+        }
+
+        holder.senderInitialText.setBackgroundResource(backgroundRes);
     }
 }
