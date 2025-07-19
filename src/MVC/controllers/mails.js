@@ -170,15 +170,28 @@ exports.addLabel = async (req, res) => {
     message.labels[userId] = userLabels.filter(id => id !== inboxId.toString());
   }
 
+  
+
   if (label.name === 'Spam') {
 
     for (const existingLabel of userLabels) {
       await removeLabelFromMessageForUser(messageId, userId, existingLabel);
     }
 
+   
+    const urlRegex = /\b((?:https?:\/\/)?(?:www\.)?(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?::\d{1,5})?(?:\/[^\s]*)?)\b/gi;
+const text = (message.subject || '') + ' ' + (message.body || '');
+const urls = text.match(urlRegex) || [];
 
-    const urls = ((message.subject || '') + ' ' + (message.body || '')).match(/\bhttps?:\/\/[^\s]+/gi) || [];
-    urls.forEach(addToBlacklist);
+
+    for (const url of urls) {
+      try {
+        await addToBlacklist(url);
+      } catch (err) {
+        console.error('Failed to add to blacklist:', url, err.message);
+      }
+    }
+
 
     const success = await addLabelToMessageForUser(messageId, userId, labelId);
     if (!success) return res.status(500).json({ error: 'Failed to add label' });
@@ -210,7 +223,13 @@ exports.removeLabel = async (req, res) => {
 
   if (label.name === 'Spam') {
     const urls = ((message.subject || '') + ' ' + (message.body || '')).match(/\bhttps?:\/\/[^\s]+/gi) || [];
-    urls.forEach(removeFromBlacklist);
+    for (const url of urls) {
+      try {
+        await removeFromBlacklist(url);
+      } catch (err) {
+        console.error('Failed to remove from blacklist:', url, err.message);
+      }
+    }
   }
 
   const success = await removeLabelFromMessageForUser(messageId, userId, labelId);
