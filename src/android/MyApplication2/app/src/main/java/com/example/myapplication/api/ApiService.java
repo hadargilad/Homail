@@ -6,11 +6,15 @@ import com.example.myapplication.models.UpdateUserRequest;
 import com.example.myapplication.models.Label;
 import com.example.myapplication.models.CreateEmailRequest;
 import com.example.myapplication.models.LabelRequest;
-import com.example.myapplication.models.SignupRequest;
+import com.example.myapplication.models.ProfilePicBase64Request;
 import com.example.myapplication.models.User;
 import com.example.myapplication.models.SignupResponse;
 import com.example.myapplication.models.LoginRequest;
 import com.example.myapplication.models.LoginResponse;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
+import retrofit2.http.Multipart;
+import retrofit2.http.Part;
 
 import java.util.List;
 
@@ -31,8 +35,25 @@ public interface ApiService {
     @POST("/api/tokens")
     Call<LoginResponse> loginUser(@Body LoginRequest loginRequest);
 
+    @Multipart
     @POST("/api/users")
-    Call<SignupResponse> registerUser(@Body SignupRequest signupRequest);
+    Call<SignupResponse> signupUser(
+            @Part("firstName") RequestBody firstName,
+            @Part("lastName") RequestBody lastName,
+            @Part("email") RequestBody email,
+            @Part("password") RequestBody password,
+            @Part("dateOfBirth") RequestBody dateOfBirth,
+            @Part("gender") RequestBody gender,
+            @Part("phoneNumber") RequestBody phoneNumber,
+            @Part MultipartBody.Part profilePic  // שדה תמונה
+    );
+
+    @POST("/api/users/{id}/profile-pic")
+    Call<ResponseBody> uploadProfileBase64(
+            @Header("Authorization") String authHeader,
+            @Path("id") String userId,
+            @Body ProfilePicBase64Request request
+    );
 
     @GET("api/users/{id}")
     Call<User> getUser(@Header("Authorization") String authHeader, @Path("id") String id);

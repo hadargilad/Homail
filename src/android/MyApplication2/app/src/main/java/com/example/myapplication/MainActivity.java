@@ -97,7 +97,7 @@ public class MainActivity extends AppCompatActivity {
         LabelAdapter adapter = new LabelAdapter(label -> {
             // navigate to that label’s inbox
             Bundle args = new Bundle();
-            args.putInt("labelId", label.getId());
+            args.putString("labelId", label.getId());
             navController.navigate(R.id.nav_inbox, args);
             drawer.close();
         });
