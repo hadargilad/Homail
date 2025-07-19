@@ -17,18 +17,18 @@ public class Label {
     /** No‑arg constructor for Retrofit/Gson */
     public Label() { }
 
-    public Label(int id, String name, int unreadCount, @DrawableRes int iconRes) {
+    public Label(String id, String name, int unreadCount, @DrawableRes int iconRes) {
         this.id = id;
         this.name = name;
         this.unreadCount = unreadCount;
         this.iconRes = iconRes;
     }
 
-    public int getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -65,10 +65,6 @@ public class Label {
         return iconRes;
     }
 
-
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
-
     /** Adapter-friendly alias for the unread count */
     public int getCount() {
         return unreadCount;
@@ -88,12 +84,12 @@ public class Label {
                 : other.name == null);
     }
 
-    @Override
-    public int hashCode() {
-        int result = id;
-        result = 31 * result + (name != null ? name.hashCode() : 0);
-        result = 31 * result + unreadCount;
-        result = 31 * result + iconRes;
-        return result;
-    }
+//    @Override
+//    public int hashCode() {
+//        int result = id;
+//        result = 31 * result + (name != null ? name.hashCode() : 0);
+//        result = 31 * result + unreadCount;
+//        result = 31 * result + iconRes;
+//        return result;
+//    }
 }

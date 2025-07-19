@@ -1,29 +1,30 @@
 package com.example.myapplication.ui.auth;
-import com.example.myapplication.R;
-
-import com.example.myapplication.models.SignupRequest;
-import com.example.myapplication.models.SignupResponse;
 
 import android.app.DatePickerDialog;
-
 import android.net.Uri;
 import android.os.Bundle;
-
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.fragment.app.Fragment;
-
-
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.*;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.fragment.app.Fragment;
+
+import com.example.myapplication.R;
 import com.example.myapplication.api.ApiClient;
 import com.example.myapplication.api.ApiService;
+import com.example.myapplication.models.SignupResponse;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.util.Calendar;
 
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -129,28 +130,70 @@ public class RegisterFragment extends Fragment {
             return;
         }
 
-        // הכנת email כמו בריאקט
         String email = username + "@homail.com";
-
-        // כאן תבנה את ה-FormData לשליחה לשרת - שימוש ב-MultipartBody או דומה ב-Retrofit (לא מפורט כאן, אפשר לעזור לך בזה בנפרד)
-        // אבל פה תראה דוגמה פשוטה לשליחה בלי תמונה
 
         ApiService apiService = ApiClient.getApiService();
 
-        // דוגמה לשליחה בלי תמונה:
-        SignupRequest signupRequest = new SignupRequest(
-                firstName, lastName, email, password, dateOfBirth, gender, phoneNumber
+        // בניית ה-RequestBody לשדות הטקסט
+        RequestBody firstNamePart = RequestBody.create(firstName, MultipartBody.FORM);
+        RequestBody lastNamePart = RequestBody.create(lastName, MultipartBody.FORM);
+        RequestBody emailPart = RequestBody.create(email, MultipartBody.FORM);
+        RequestBody passwordPart = RequestBody.create(password, MultipartBody.FORM);
+        RequestBody dateOfBirthPart = RequestBody.create(dateOfBirth, MultipartBody.FORM);
+        RequestBody genderPart = RequestBody.create(gender, MultipartBody.FORM);
+        RequestBody phoneNumberPart = RequestBody.create(phoneNumber, MultipartBody.FORM);
+
+        MultipartBody.Part imagePart = null;
+        if (selectedImageUri != null) {
+            try {
+                InputStream inputStream = requireContext().getContentResolver().openInputStream(selectedImageUri);
+                ByteArrayOutputStream byteBuffer = new ByteArrayOutputStream();
+
+                int bufferSize = 1024;
+                byte[] buffer = new byte[bufferSize];
+
+                int len;
+                while ((len = inputStream.read(buffer)) != -1) {
+                    byteBuffer.write(buffer, 0, len);
+                }
+                inputStream.close();
+
+                byte[] imageBytes = byteBuffer.toByteArray();
+
+                RequestBody requestFile = RequestBody.create(imageBytes, MediaType.parse(requireContext().getContentResolver().getType(selectedImageUri)));
+                imagePart = MultipartBody.Part.createFormData("profilePic", "profile.jpg", requestFile);
+            } catch (Exception e) {
+                e.printStackTrace();
+                Toast.makeText(getContext(), "Failed to read selected image", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+
+        Call<SignupResponse> call = apiService.signupUser(
+                firstNamePart,
+                lastNamePart,
+                emailPart,
+                passwordPart,
+                dateOfBirthPart,
+                genderPart,
+                phoneNumberPart,
+                imagePart
         );
 
-        Call<SignupResponse> call = apiService.registerUser(signupRequest);
         call.enqueue(new Callback<SignupResponse>() {
             @Override
             public void onResponse(Call<SignupResponse> call, Response<SignupResponse> response) {
                 if (response.isSuccessful()) {
                     Toast.makeText(getContext(), "Registration successful!", Toast.LENGTH_SHORT).show();
-                    // כאן אפשר לנווט למסך כניסה או לאינבוקס
+                    // כאן אפשר להוסיף ניווט למסך אחר או פעולה נוספת
                 } else {
-                    Toast.makeText(getContext(), "Registration failed!", Toast.LENGTH_SHORT).show();
+                    try {
+                        String errorBody = response.errorBody() != null ? response.errorBody().string() : "No error body";
+                        Log.e("RegisterFragment", "Registration failed: " + response.code() + " " + errorBody);
+                        Toast.makeText(getContext(), "Registration failed: " + response.code(), Toast.LENGTH_LONG).show();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
                 }
             }
 

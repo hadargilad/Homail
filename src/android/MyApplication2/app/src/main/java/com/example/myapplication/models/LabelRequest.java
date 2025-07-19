@@ -26,7 +26,8 @@ public class LabelRequest {
 
     public void setLabelId(String labelId) {
         this.labelId = labelId;
-      
+
+    }
     /** @return the label’s name */
     public String getName() {
         return name;
