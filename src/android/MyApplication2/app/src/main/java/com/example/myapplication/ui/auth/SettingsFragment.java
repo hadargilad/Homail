@@ -38,6 +38,8 @@ import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import com.google.android.material.switchmaterial.SwitchMaterial;
+import androidx.appcompat.app.AppCompatDelegate;
 
 public class SettingsFragment extends Fragment {
 
@@ -53,6 +55,8 @@ public class SettingsFragment extends Fragment {
     private Uri selectedImageUri = null;
 
     private ActivityResultLauncher<String> pickImageLauncher;
+
+    private SwitchMaterial themeSwitch;
 
     @Nullable
     @Override
@@ -75,6 +79,27 @@ public class SettingsFragment extends Fragment {
 
         saveBtn = view.findViewById(R.id.saveBtn);
         cancelBtn = view.findViewById(R.id.cancelBtn);
+        themeSwitch = view.findViewById(R.id.themeSwitch);
+
+
+        SharedPreferences themeprefs = requireContext().getSharedPreferences("theme_prefs", Context.MODE_PRIVATE);
+        boolean darkModeOn = themeprefs.getBoolean("dark_mode", false);
+        themeSwitch.setChecked(darkModeOn);
+        AppCompatDelegate.setDefaultNightMode(darkModeOn ?
+                AppCompatDelegate.MODE_NIGHT_YES :
+                AppCompatDelegate.MODE_NIGHT_NO);
+
+
+        themeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            SharedPreferences.Editor editor = themeprefs.edit();
+            editor.putBoolean("dark_mode", isChecked);
+            editor.apply();
+
+            AppCompatDelegate.setDefaultNightMode(isChecked ?
+                    AppCompatDelegate.MODE_NIGHT_YES :
+                    AppCompatDelegate.MODE_NIGHT_NO);
+        });
+
         selectProfilePicButton = view.findViewById(R.id.selectProfilePicButton);
 
         apiService = ApiClient.getApiService();
