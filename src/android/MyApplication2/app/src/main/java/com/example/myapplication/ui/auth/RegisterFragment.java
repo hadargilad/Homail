@@ -1,5 +1,7 @@
 package com.example.myapplication.ui.auth;
 
+import androidx.navigation.fragment.NavHostFragment;
+import android.content.SharedPreferences;
 import android.app.DatePickerDialog;
 import android.net.Uri;
 import android.os.Bundle;
@@ -8,6 +10,10 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.*;
+import androidx.navigation.NavController;
+import androidx.navigation.NavOptions;
+
+import android.content.Context;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -17,6 +23,7 @@ import com.example.myapplication.R;
 import com.example.myapplication.api.ApiClient;
 import com.example.myapplication.api.ApiService;
 import com.example.myapplication.models.SignupResponse;
+import com.example.myapplication.utils.JwtUtils;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -185,7 +192,23 @@ public class RegisterFragment extends Fragment {
             public void onResponse(Call<SignupResponse> call, Response<SignupResponse> response) {
                 if (response.isSuccessful()) {
                     Toast.makeText(getContext(), "Registration successful!", Toast.LENGTH_SHORT).show();
-                    // כאן אפשר להוסיף ניווט למסך אחר או פעולה נוספת
+                    String token = response.body().getToken();
+                    String userId = JwtUtils.getUserIdFromToken(token);
+                    SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
+                    prefs.edit()
+                            .putString("jwt_token", token)
+                            .putString("userId", userId)
+                            .apply();
+
+                    // 2. ניווט ל-Inbox
+                    NavController navController = NavHostFragment.findNavController(RegisterFragment.this);
+
+                    NavOptions navOptions = new NavOptions.Builder()
+                            .setPopUpTo(R.id.nav_register, true)
+                            .setPopUpTo(R.id.nav_login, true)// מוחק את הפרגמנט של הרשמה מה-BackStack
+                            .build();
+
+                    navController.navigate(R.id.nav_inbox, null, navOptions);
                 } else {
                     try {
                         String errorBody = response.errorBody() != null ? response.errorBody().string() : "No error body";

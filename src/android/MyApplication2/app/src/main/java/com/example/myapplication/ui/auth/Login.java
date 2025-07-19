@@ -34,6 +34,7 @@ public class Login extends Fragment {
 
     private String mParam1;
     private String mParam2;
+    Fragment fragment = this;
 
     public Login() {
         // Required empty public constructor
@@ -77,11 +78,16 @@ public class Login extends Fragment {
 
             Call<LoginResponse> call = apiService.loginUser(loginRequest);
 
-            call.enqueue(new Callback<LoginResponse>() {
+            call.enqueue(new Callback<>() {
                 @Override
                 public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
                     if (response.isSuccessful() && response.body() != null) {
                         String token = response.body().getToken();
+                        if (token == null || token.isEmpty()) {
+                            Toast.makeText(getContext(), "Failed to get token from response", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
                         String userId = JwtUtils.getUserIdFromToken(token);
 
                         SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
@@ -90,14 +96,12 @@ public class Login extends Fragment {
                                 .putString("userId", userId)
                                 .apply();
 
-                        Log.d("JWT_DEBUG", "Saved token to SharedPreferences: " + token);
-
-
                         NavOptions navOptions = new NavOptions.Builder()
+                                .setPopUpTo(R.id.nav_register, true)
                                 .setPopUpTo(R.id.nav_login, true)
                                 .build();
 
-                        NavHostFragment.findNavController(Login.this)
+                        NavHostFragment.findNavController(fragment)
                                 .navigate(R.id.nav_inbox, null, navOptions);
 
                     } else {
