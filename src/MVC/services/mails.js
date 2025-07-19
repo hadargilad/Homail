@@ -60,41 +60,39 @@ const removeLabelFromMessageForUser = async (messageId, userId, labelId) => {
 
 const searchMessages = async (query) => {
   const lowerQuery = query.toLowerCase();
+  const mails = await Mail.find().lean();
 
-  // חיפוש בטקסטים ישירים: subject, body, senderName
-  const mails = await Mail.find({
-    $or: [
-      { subject: { $regex: lowerQuery, $options: 'i' } },
-      { body: { $regex: lowerQuery, $options: 'i' } },
-      { senderName: { $regex: lowerQuery, $options: 'i' } },
-    ]
-  }).lean();
-
-  // חיפוש לפי אימייל השולח או אימייל נמען (דורש שאילתות עזר)
-  const filteredMails = [];
+  const result = [];
   for (const mail of mails) {
     const senderUser = await getUser(mail.sender);
     const senderEmail = senderUser?.email?.toLowerCase() || '';
+    const senderName = mail.senderName?.toLowerCase() || '';
+    const subject = mail.subject?.toLowerCase() || '';
+    const body = mail.body?.toLowerCase() || '';
 
-    if (senderEmail.includes(lowerQuery)) {
-      filteredMails.push(mail);
+    if (
+      subject.includes(lowerQuery) ||
+      body.includes(lowerQuery) ||
+      senderName.includes(lowerQuery) ||
+      senderEmail.includes(lowerQuery)
+    ) {
+      result.push(mail);
       continue;
     }
 
     const match = await Promise.all(
-      (mail.recipients || []).map(async (id) => {
-        const recipientUser = await getUser(id);
-        const email = recipientUser?.email?.toLowerCase() || '';
-        return email.includes(lowerQuery);
+      (mail.recipients || []).map(async id => {
+        const user = await getUser(id);
+        return user?.email?.toLowerCase().includes(lowerQuery);
       })
     );
 
     if (match.includes(true)) {
-      filteredMails.push(mail);
+      result.push(mail);
     }
   }
 
-  return filteredMails;
+  return result;
 };
 
 
