@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
  * Data model representing an email label.
  */
 public class Label {
-    private int id;
+    private String id;
     private String name;
     private int unreadCount;
     private @DrawableRes int iconRes;
@@ -65,10 +65,15 @@ public class Label {
         return iconRes;
     }
 
+
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+
     /** Adapter-friendly alias for the unread count */
     public int getCount() {
         return unreadCount;
     }
+
 
     @Override
     public boolean equals(Object o) {

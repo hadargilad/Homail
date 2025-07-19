@@ -59,6 +59,7 @@ public class EmailDetailFragment extends Fragment {
         Button replyButton = view.findViewById(R.id.replyButton);
         Button forwardButton = view.findViewById(R.id.forwardButton);
 
+
         replyButton.setOnClickListener(v -> {
             Bundle bundle = buildBundle("reply");
             Navigation.findNavController(requireView()).navigate(R.id.composeFragment, bundle);
@@ -79,8 +80,8 @@ public class EmailDetailFragment extends Fragment {
                 emailDate.setText(formatDate(dateStr));
             }
 
-            int senderId = getArguments().getInt("senderId", -1);
-            if (senderId != -1) {
+            String senderId = getArguments().getString("senderId", null);
+            if (senderId != null) {
                 fetchSenderDetails(senderId);
             } else {
                 senderName.setText(getArguments().getString("senderName", "No Name"));
@@ -109,7 +110,7 @@ public class EmailDetailFragment extends Fragment {
         }
     }
 
-    private void fetchSenderDetails(int senderId) {
+    private void fetchSenderDetails(String senderId) {
         SharedPreferences prefs = requireActivity().getSharedPreferences("auth", getContext().MODE_PRIVATE);
         String token = prefs.getString("jwt_token", null);
         if (token == null) {
@@ -182,4 +183,5 @@ public class EmailDetailFragment extends Fragment {
 
         return bundle;
     }
+
 }

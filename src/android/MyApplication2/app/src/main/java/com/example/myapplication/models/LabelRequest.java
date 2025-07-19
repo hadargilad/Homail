@@ -4,11 +4,13 @@ package com.example.myapplication.models;
  * Request body for creating (or updating) a label via the API.
  */
 public class LabelRequest {
+
+    private String labelId;
     private String name;
-
-    /** No‑arg constructor for deserialization */
+  
+  /** No‑arg constructor for deserialization */
     public LabelRequest() { }
-
+  
     /**
      * Construct a new LabelRequest.
      *
@@ -18,13 +20,21 @@ public class LabelRequest {
         this.name = name;
     }
 
+    public String getLabelId() {
+        return labelId;
+    }
+
+    public void setLabelId(String labelId) {
+        this.labelId = labelId;
+      
     /** @return the label’s name */
     public String getName() {
         return name;
     }
-
+      
     /** @param name the label’s name to set */
     public void setName(String name) {
         this.name = name;
+
     }
 }

@@ -1,7 +1,7 @@
 package com.example.myapplication.models;
 
 public class User {
-    private int id;
+    private String id;
     private String email;
     private String password;
     private String firstName;
@@ -13,7 +13,7 @@ public class User {
 
     // Constructor
     public User() { }
-    public User(int id, String email, String password, String firstName, String lastName,
+    public User(String id, String email, String password, String firstName, String lastName,
                 String dateOfBirth, String gender, String phoneNumber, String profilePicUrl) {
         this.id = id;
         this.email = email;
@@ -27,7 +27,7 @@ public class User {
     }
 
     // Getters
-    public int getId() { return id; }
+    public String getId() { return id; }
     public String getEmail() { return email; }
     public String getPassword() { return password; }
     public String getFirstName() { return firstName; }
@@ -38,7 +38,7 @@ public class User {
     public String getProfilePicUrl() { return profilePicUrl; }
 
     // Setters
-    public void setId(int id) { this.id = id; }
+    public void setId(String id) { this.id = id; }
     public void setEmail(String email) { this.email = email; }
     public void setPassword(String password) { this.password = password; }
     public void setFirstName(String firstName) { this.firstName = firstName; }
