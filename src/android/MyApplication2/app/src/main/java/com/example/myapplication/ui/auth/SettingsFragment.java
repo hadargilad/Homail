@@ -2,7 +2,8 @@ package com.example.myapplication.ui.auth;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.drawable.GradientDrawable;
+import android.util.Log;
+
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -84,9 +85,15 @@ public class SettingsFragment extends Fragment {
             token = prefs.getString("jwt_token", null);
             userId = prefs.getString("userId", null);
         }
+        Log.d("MY_DEBUG_TAG", "userId: " + userId);
+        Log.d("MY_DEBUG_TAG", "token: " + token);
 
         if (userId == null || token == null) {
-            Toast.makeText(getContext(), "User not logged in properly.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    getContext(),
+                    "userId: " + userId + "\ntoken: " + token,
+                    Toast.LENGTH_LONG
+            ).show();
             return view;
         }
 
