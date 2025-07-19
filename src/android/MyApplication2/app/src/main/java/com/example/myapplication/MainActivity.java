@@ -99,6 +99,7 @@ public class MainActivity extends AppCompatActivity {
             // navigate to that label’s inbox using the String ID
             Bundle args = new Bundle();
             args.putString("labelName", label.getName());
+
             navController.navigate(R.id.nav_inbox, args);
             drawer.close();
         });

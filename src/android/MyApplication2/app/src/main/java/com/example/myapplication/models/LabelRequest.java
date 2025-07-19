@@ -37,6 +37,7 @@ public class LabelRequest {
     /**
      * @return the label’s name
      */
+
     public String getName() {
         return name;
     }

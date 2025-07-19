@@ -158,8 +158,8 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
 
                         Glide.with(holder.senderProfileImage.getContext())
                                 .load(fullImageUrl)
-                                .placeholder(R.drawable.circle_gray_bg)
-                                .error(R.drawable.circle_gray_bg)
+                                .placeholder(R.drawable.circle_background)
+                                .error(R.drawable.circle_background)
                                 .circleCrop()
                                 .into(holder.senderProfileImage);
                     } else {

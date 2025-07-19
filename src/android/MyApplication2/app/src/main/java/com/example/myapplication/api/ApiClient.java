@@ -6,7 +6,9 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class ApiClient {
     private static final String BASE_URL = "http://10.0.2.2:3000/";
     private static Retrofit retrofit;
-
+    public static String getBaseUrl() {
+        return BASE_URL;
+    }
     /**
      * Returns your unified ApiService (emails, labels, auth, etc).
      */
