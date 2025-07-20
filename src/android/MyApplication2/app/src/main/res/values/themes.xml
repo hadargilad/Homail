@@ -1,43 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Your “real” theme -->
+    <!-- 1) Shape for rounded‑corner dialogs -->
+    <style name="ShapeAppearanceOverlay.MyApp.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <!-- 2) Your “real” app theme -->
     <style name="Theme.MyApplication" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Primary brand colors (Gmail red/dark) -->
+        <!-- your existing colors… -->
         <item name="colorPrimary">#35499E</item>
         <item name="colorPrimaryVariant">#2A3580</item>
         <item name="colorOnPrimary">@color/colorOnPrimary</item>
-        <!-- Secondary / accent (Gmail blue) -->
         <item name="colorSecondary">@color/colorSecondary</item>
         <item name="colorOnSecondary">@color/colorOnSecondary</item>
-        <!-- Surface & background -->
         <item name="colorSurface">@color/colorSurface</item>
         <item name="colorOnSurface">@color/colorOnSurface</item>
-        <!-- Error colors -->
         <item name="colorError">@color/colorError</item>
         <item name="colorOnError">@color/colorOnError</item>
-        <!-- Status bar uses a slightly darker primary -->
         <item name="android:statusBarColor">#19296B</item>
 
+        <!-- point all MaterialAlertDialogs at our custom overlay -->
+        <item name="materialAlertDialogTheme">@style/MyAlertDialogTheme</item>
     </style>
 
-    <!-- Alias AppTheme to point at your real theme -->
     <style name="AppTheme" parent="Theme.MyApplication"/>
 
-    <!-- A variant with no ActionBar, if you ever need it -->
+    <!-- No‑ActionBar variant -->
     <style name="Theme.MyApplication.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>
 
-    <!-- Overlay for your AppBarLayout / Toolbar -->
+    <!-- Toolbar overlay -->
     <style name="Theme.MyApplication.AppBarOverlay"
         parent="ThemeOverlay.MaterialComponents.Dark.ActionBar"/>
 
-    <!-- Light popup overlay (e.g. menus, dialogs) -->
+    <!-- Light popup overlay (menus, dialogs) -->
     <style name="Theme.MyApplication.PopupOverlay"
         parent="ThemeOverlay.MaterialComponents.Light"/>
 
-
+    <!-- 3) Simplified custom AlertDialog overlay -->
+    <style name="MyAlertDialogTheme" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <!-- apply our rounded corners -->
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearanceOverlay.MyApp.Dialog</item>
+        <!-- white background tint -->
+        <item name="android:backgroundTint">@color/white</item>
+    </style>
 
 </resources>
