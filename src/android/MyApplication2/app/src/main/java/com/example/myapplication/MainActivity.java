@@ -56,9 +56,6 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // 1) Set up the Activity toolbar as the ActionBar
-        Toolbar toolbar = binding.toolbar;
-        setSupportActionBar(toolbar);
 
         // 2) DrawerLayout & NavigationView
         DrawerLayout drawer = binding.drawerLayout;
@@ -80,8 +77,6 @@ public class MainActivity extends AppCompatActivity {
                 .setOpenableLayout(drawer)
                 .build();
 
-        // 5) Hook up ActionBar <-> NavController
-        NavigationUI.setupActionBarWithNavController(this, navController, appBarConfig);
 
         // 6) Wire drawer menu items
         NavigationUI.setupWithNavController(navView, navController);
@@ -90,21 +85,6 @@ public class MainActivity extends AppCompatActivity {
         navController.addOnDestinationChangedListener((controller, destination, args) -> {
             boolean isInbox = destination.getId() == R.id.nav_inbox;
 
-            if (isInbox) {
-                // Hide the toolbar entirely on Inbox
-                toolbar.setVisibility(View.GONE);
-            } else {
-                // Show toolbar…
-                toolbar.setVisibility(View.VISIBLE);
-
-                // …and force a back‑arrow icon
-                toolbar.setNavigationIcon(R.drawable.ic_arrow_back);   // your back arrow drawable
-                toolbar.setNavigationOnClickListener(v -> {
-                    if (!navController.navigateUp()) {
-                        onBackPressed();
-                    }
-                });
-            }
 
             // Lock drawer only on Inbox
             drawer.setDrawerLockMode(isInbox
