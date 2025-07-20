@@ -1,27 +1,26 @@
 package com.example.myapplication.ui.auth;
-import com.example.myapplication.R;
-import com.example.myapplication.utils.JwtUtils;
 
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import androidx.navigation.NavOptions;
 
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavOptions;
+import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.myapplication.models.LoginRequest;
-import com.example.myapplication.models.LoginResponse;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.Button;
-import android.widget.Toast;
-import androidx.navigation.fragment.NavHostFragment;
+import android.widget.EditText;
 
+import com.example.myapplication.R;
 import com.example.myapplication.api.ApiClient;
 import com.example.myapplication.api.ApiService;
+import com.example.myapplication.models.LoginRequest;
+import com.example.myapplication.models.LoginResponse;
+import com.example.myapplication.utils.JwtUtils;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -34,7 +33,7 @@ public class Login extends Fragment {
 
     private String mParam1;
     private String mParam2;
-    Fragment fragment = this;
+    private final Fragment fragment = this;
 
     public Login() {
         // Required empty public constructor
@@ -63,19 +62,18 @@ public class Login extends Fragment {
                              Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_login, container, false);
 
-        EditText emailEditText = root.findViewById(R.id.emailEditText);
+        EditText emailEditText    = root.findViewById(R.id.emailEditText);
         EditText passwordEditText = root.findViewById(R.id.passwordEditText);
-        Button loginButton = root.findViewById(R.id.loginButton);
-        Button registerButton = root.findViewById(R.id.registerButton); // ← הוספנו את זה
+        Button loginButton        = root.findViewById(R.id.loginButton);
+        Button registerButton     = root.findViewById(R.id.registerButton);
 
         ApiService apiService = ApiClient.getApiService();
 
         loginButton.setOnClickListener(v -> {
-            String email = emailEditText.getText().toString().trim();
+            String email    = emailEditText.getText().toString().trim();
             String password = passwordEditText.getText().toString().trim();
 
             LoginRequest loginRequest = new LoginRequest(email, password);
-
             Call<LoginResponse> call = apiService.loginUser(loginRequest);
 
             call.enqueue(new Callback<>() {
@@ -84,13 +82,16 @@ public class Login extends Fragment {
                     if (response.isSuccessful() && response.body() != null) {
                         String token = response.body().getToken();
                         if (token == null || token.isEmpty()) {
-                            Toast.makeText(getContext(), "Failed to get token from response", Toast.LENGTH_SHORT).show();
+                            showErrorDialog(
+                                    "Login Error",
+                                    "Failed to retrieve authentication token. Please try again."
+                            );
                             return;
                         }
 
                         String userId = JwtUtils.getUserIdFromToken(token);
-
-                        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
+                        SharedPreferences prefs = requireActivity()
+                                .getSharedPreferences("auth", Context.MODE_PRIVATE);
                         prefs.edit()
                                 .putString("jwt_token", token)
                                 .putString("userId", userId)
@@ -105,24 +106,26 @@ public class Login extends Fragment {
                                 .navigate(R.id.nav_inbox, null, navOptions);
 
                     } else {
-                        int code = response.code();
-                        String errorMsg = "Unknown error";
-
-                        try {
-                            if (response.errorBody() != null) {
-                                errorMsg = response.errorBody().string();
-                            }
-                        } catch (Exception e) {
-                            e.printStackTrace();
+                        String userMessage;
+                        if (response.code() == 401) {
+                            userMessage = "Invalid email or password.";
+                        } else {
+                            userMessage = "Login failed. Please try again.";
                         }
 
-                        Toast.makeText(getContext(), "Login failed: HTTP " + code + "\n" + errorMsg, Toast.LENGTH_LONG).show();
+                        showErrorDialog(
+                                "Login Failed",
+                                userMessage
+                        );
                     }
                 }
 
                 @Override
                 public void onFailure(Call<LoginResponse> call, Throwable t) {
-                    Toast.makeText(getContext(), "Network error: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                    showErrorDialog(
+                            "Network Error",
+                            "Could not connect to server:\n" + t.getMessage()
+                    );
                     t.printStackTrace();
                 }
             });
@@ -130,9 +133,18 @@ public class Login extends Fragment {
 
         registerButton.setOnClickListener(v -> {
             NavHostFragment.findNavController(Login.this)
-                    .navigate(R.id.action_login_to_register); // ← ודא שזה מוגדר ב-nav_graph.xml
+                    .navigate(R.id.action_login_to_register);
         });
 
         return root;
+    }
+
+    /** Helper to show a modal pop‑up with your custom theme. */
+    private void showErrorDialog(String title, String message) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton("OK", (dialog, which) -> dialog.dismiss())
+                .show();
     }
 }

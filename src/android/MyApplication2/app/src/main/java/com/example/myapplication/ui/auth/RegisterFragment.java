@@ -24,10 +24,12 @@ import com.example.myapplication.api.ApiClient;
 import com.example.myapplication.api.ApiService;
 import com.example.myapplication.models.SignupResponse;
 import com.example.myapplication.utils.JwtUtils;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.Calendar;
+import java.util.regex.Pattern;
 
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
@@ -43,187 +45,231 @@ public class RegisterFragment extends Fragment {
     private Spinner genderSpinner;
     private Button selectProfilePicButton, signupButton;
     private Uri selectedImageUri = null;
-
     private ActivityResultLauncher<String> pickImageLauncher;
 
-    public RegisterFragment() {
-        // Required empty public constructor
-    }
+    // password must be at least 8 chars, include letter & number
+    private static final Pattern PASSWORD_PATTERN =
+            Pattern.compile("(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{8,}");
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_register, container, false);
 
-        firstNameEditText = root.findViewById(R.id.firstNameEditText);
-        lastNameEditText = root.findViewById(R.id.lastNameEditText);
-        usernameEditText = root.findViewById(R.id.usernameEditText);
-        passwordEditText = root.findViewById(R.id.passwordEditText);
+        firstNameEditText       = root.findViewById(R.id.firstNameEditText);
+        lastNameEditText        = root.findViewById(R.id.lastNameEditText);
+        usernameEditText        = root.findViewById(R.id.usernameEditText);
+        passwordEditText        = root.findViewById(R.id.passwordEditText);
         confirmPasswordEditText = root.findViewById(R.id.confirmPasswordEditText);
-        dateOfBirthEditText = root.findViewById(R.id.dateOfBirthEditText);
-        phoneNumberEditText = root.findViewById(R.id.phoneNumberEditText);
-        genderSpinner = root.findViewById(R.id.genderSpinner);
-        selectProfilePicButton = root.findViewById(R.id.selectProfilePicButton);
-        signupButton = root.findViewById(R.id.signupButton);
+        dateOfBirthEditText     = root.findViewById(R.id.dateOfBirthEditText);
+        phoneNumberEditText     = root.findViewById(R.id.phoneNumberEditText);
+        genderSpinner           = root.findViewById(R.id.genderSpinner);
+        selectProfilePicButton  = root.findViewById(R.id.selectProfilePicButton);
+        signupButton            = root.findViewById(R.id.signupButton);
 
-        // הגדרת Spinner
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(requireContext(),
-                R.array.gender_options, android.R.layout.simple_spinner_item);
+        // Spinner setup
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                requireContext(),
+                R.array.gender_options,
+                android.R.layout.simple_spinner_item
+        );
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         genderSpinner.setAdapter(adapter);
 
-        // בחר תאריך לידה עם DatePicker
+        // DatePicker
         dateOfBirthEditText.setOnClickListener(v -> showDatePickerDialog());
 
-        // בחר תמונת פרופיל מהגלריה
+        // Image picker
         pickImageLauncher = registerForActivityResult(
                 new ActivityResultContracts.GetContent(),
                 uri -> {
                     if (uri != null) {
                         selectedImageUri = uri;
-                        Toast.makeText(getContext(), "Profile picture selected", Toast.LENGTH_SHORT).show();
+                        showInfoDialog("Profile Picture", "Profile picture selected successfully.");
                     }
-                });
+                }
+        );
+        selectProfilePicButton.setOnClickListener(v ->
+                pickImageLauncher.launch("image/*")
+        );
 
-        selectProfilePicButton.setOnClickListener(v -> {
-            pickImageLauncher.launch("image/*");
-        });
-
-        signupButton.setOnClickListener(v -> {
-            handleSignup();
-        });
+        // Signup button
+        signupButton.setOnClickListener(v -> handleSignup());
 
         return root;
     }
 
     private void showDatePickerDialog() {
         final Calendar calendar = Calendar.getInstance();
-        int year = calendar.get(Calendar.YEAR);
-        int month = calendar.get(Calendar.MONTH);
-        int day = calendar.get(Calendar.DAY_OF_MONTH);
-
-        DatePickerDialog datePickerDialog = new DatePickerDialog(requireContext(),
-                (view, year1, month1, dayOfMonth) -> {
-                    String dateStr = String.format("%04d-%02d-%02d", year1, month1 + 1, dayOfMonth);
+        DatePickerDialog datePickerDialog = new DatePickerDialog(
+                requireContext(),
+                (view, year, month, dayOfMonth) -> {
+                    String dateStr = String.format("%04d-%02d-%02d", year, month + 1, dayOfMonth);
                     dateOfBirthEditText.setText(dateStr);
-                }, year, month, day);
-
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+        );
         datePickerDialog.show();
     }
 
     private void handleSignup() {
-        String firstName = firstNameEditText.getText().toString().trim();
-        String lastName = lastNameEditText.getText().toString().trim();
-        String username = usernameEditText.getText().toString().trim();
-        String password = passwordEditText.getText().toString();
+        String firstName       = firstNameEditText.getText().toString().trim();
+        String lastName        = lastNameEditText.getText().toString().trim();
+        String username        = usernameEditText.getText().toString().trim();
+        String password        = passwordEditText.getText().toString();
         String confirmPassword = confirmPasswordEditText.getText().toString();
-        String dateOfBirth = dateOfBirthEditText.getText().toString();
-        String gender = genderSpinner.getSelectedItem().toString();
-        String phoneNumber = phoneNumberEditText.getText().toString().trim();
+        String dateOfBirth     = dateOfBirthEditText.getText().toString();
+        String gender          = genderSpinner.getSelectedItem().toString();
+        String phoneNumber     = phoneNumberEditText.getText().toString().trim();
 
-        if (firstName.isEmpty() || username.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()
+        // Basic required fields
+        if (firstName.isEmpty() || username.isEmpty()
+                || password.isEmpty() || confirmPassword.isEmpty()
                 || dateOfBirth.isEmpty() || gender.equals("Select Gender")) {
-            Toast.makeText(getContext(), "Please fill all required fields", Toast.LENGTH_SHORT).show();
+            showErrorDialog("Missing Fields", "Please fill all required fields.");
             return;
         }
 
+        // Password >=8 chars, letter + number
+        if (!PASSWORD_PATTERN.matcher(password).matches()) {
+            showErrorDialog(
+                    "Weak Password",
+                    "Password must be at least 8 characters and include at least one letter and one number."
+            );
+            return;
+        }
+
+        // No '@' in password
+        if (password.contains("@")) {
+            showErrorDialog(
+                    "Invalid Password",
+                    "Password cannot contain the '@' character."
+            );
+            return;
+        }
+
+        // Passwords match
         if (!password.equals(confirmPassword)) {
-            Toast.makeText(getContext(), "Passwords do not match", Toast.LENGTH_SHORT).show();
+            showErrorDialog("Password Mismatch", "Passwords do not match.");
             return;
         }
 
+        // Username no '@'
         if (username.contains("@")) {
-            Toast.makeText(getContext(), "Username should not contain '@'", Toast.LENGTH_SHORT).show();
+            showErrorDialog("Invalid Username", "Username should not contain '@'.");
             return;
         }
 
+        // Build email
         String email = username + "@homail.com";
-
         ApiService apiService = ApiClient.getApiService();
 
-        // בניית ה-RequestBody לשדות הטקסט
+        // Build multipart form data
         RequestBody firstNamePart = RequestBody.create(firstName, MultipartBody.FORM);
-        RequestBody lastNamePart = RequestBody.create(lastName, MultipartBody.FORM);
-        RequestBody emailPart = RequestBody.create(email, MultipartBody.FORM);
-        RequestBody passwordPart = RequestBody.create(password, MultipartBody.FORM);
-        RequestBody dateOfBirthPart = RequestBody.create(dateOfBirth, MultipartBody.FORM);
-        RequestBody genderPart = RequestBody.create(gender, MultipartBody.FORM);
-        RequestBody phoneNumberPart = RequestBody.create(phoneNumber, MultipartBody.FORM);
+        RequestBody lastNamePart  = RequestBody.create(lastName,  MultipartBody.FORM);
+        RequestBody emailPart     = RequestBody.create(email,     MultipartBody.FORM);
+        RequestBody passwordPart  = RequestBody.create(password,  MultipartBody.FORM);
+        RequestBody dobPart       = RequestBody.create(dateOfBirth,MultipartBody.FORM);
+        RequestBody genderPart    = RequestBody.create(gender,    MultipartBody.FORM);
+        RequestBody phonePart     = RequestBody.create(phoneNumber,MultipartBody.FORM);
 
         MultipartBody.Part imagePart = null;
         if (selectedImageUri != null) {
             try {
-                InputStream inputStream = requireContext().getContentResolver().openInputStream(selectedImageUri);
-                ByteArrayOutputStream byteBuffer = new ByteArrayOutputStream();
-
-                int bufferSize = 1024;
-                byte[] buffer = new byte[bufferSize];
-
+                InputStream inputStream = requireContext()
+                        .getContentResolver()
+                        .openInputStream(selectedImageUri);
+                ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                byte[] tmp = new byte[1024];
                 int len;
-                while ((len = inputStream.read(buffer)) != -1) {
-                    byteBuffer.write(buffer, 0, len);
+                while ((len = inputStream.read(tmp)) != -1) {
+                    buf.write(tmp, 0, len);
                 }
                 inputStream.close();
-
-                byte[] imageBytes = byteBuffer.toByteArray();
-
-                RequestBody requestFile = RequestBody.create(imageBytes, MediaType.parse(requireContext().getContentResolver().getType(selectedImageUri)));
-                imagePart = MultipartBody.Part.createFormData("profilePic", "profile.jpg", requestFile);
+                byte[] imageBytes = buf.toByteArray();
+                RequestBody reqFile = RequestBody.create(
+                        imageBytes,
+                        MediaType.parse(requireContext().getContentResolver().getType(selectedImageUri))
+                );
+                imagePart = MultipartBody.Part.createFormData(
+                        "profilePic", "profile.jpg", reqFile
+                );
             } catch (Exception e) {
                 e.printStackTrace();
-                Toast.makeText(getContext(), "Failed to read selected image", Toast.LENGTH_SHORT).show();
+                showErrorDialog("Image Error", "Failed to read selected profile picture.");
                 return;
             }
         }
 
+        // Call API
         Call<SignupResponse> call = apiService.signupUser(
-                firstNamePart,
-                lastNamePart,
-                emailPart,
-                passwordPart,
-                dateOfBirthPart,
-                genderPart,
-                phoneNumberPart,
-                imagePart
+                firstNamePart, lastNamePart, emailPart,
+                passwordPart, dobPart, genderPart,
+                phonePart, imagePart
         );
-
         call.enqueue(new Callback<SignupResponse>() {
             @Override
             public void onResponse(Call<SignupResponse> call, Response<SignupResponse> response) {
-                if (response.isSuccessful()) {
-                    Toast.makeText(getContext(), "Registration successful!", Toast.LENGTH_SHORT).show();
+                if (response.isSuccessful() && response.body() != null) {
+                    showInfoDialog("Success", "Registration successful!");
                     String token = response.body().getToken();
                     String userId = JwtUtils.getUserIdFromToken(token);
-                    SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
+                    SharedPreferences prefs = requireActivity()
+                            .getSharedPreferences("auth", Context.MODE_PRIVATE);
                     prefs.edit()
                             .putString("jwt_token", token)
                             .putString("userId", userId)
                             .apply();
 
-                    // 2. ניווט ל-Inbox
-                    NavController navController = NavHostFragment.findNavController(RegisterFragment.this);
-
+                    NavController navController = NavHostFragment
+                            .findNavController(RegisterFragment.this);
                     NavOptions navOptions = new NavOptions.Builder()
                             .setPopUpTo(R.id.nav_register, true)
-                            .setPopUpTo(R.id.nav_login, true)// מוחק את הפרגמנט של הרשמה מה-BackStack
+                            .setPopUpTo(R.id.nav_login, true)
                             .build();
-
                     navController.navigate(R.id.nav_inbox, null, navOptions);
+
+                } else if (response.code() == 409) {
+                    // username already exists
+                    showErrorDialog(
+                            "Username Taken",
+                            "That username is already in use. Please choose another."
+                    );
+
                 } else {
-                    try {
-                        String errorBody = response.errorBody() != null ? response.errorBody().string() : "No error body";
-                        Log.e("RegisterFragment", "Registration failed: " + response.code() + " " + errorBody);
-                        Toast.makeText(getContext(), "Registration failed: " + response.code(), Toast.LENGTH_LONG).show();
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
+                    // generic fallback
+                    showErrorDialog(
+                            "Registration Failed",
+                            "Something went wrong. Please try again."
+                    );
                 }
             }
 
             @Override
             public void onFailure(Call<SignupResponse> call, Throwable t) {
-                Toast.makeText(getContext(), "Network error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                showErrorDialog("Network Error", "Could not connect to server:\n" + t.getMessage());
+                t.printStackTrace();
             }
         });
+    }
+
+    // Helper for error pop‑ups
+    private void showErrorDialog(String title, String message) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton("OK", (dialog, which) -> dialog.dismiss())
+                .show();
+    }
+
+    // Helper for informational pop‑ups
+    private void showInfoDialog(String title, String message) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton("OK", (dialog, which) -> dialog.dismiss())
+                .show();
     }
 }

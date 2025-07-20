@@ -7,12 +7,8 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
-import androidx.navigation.Navigation;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
@@ -31,6 +27,7 @@ import com.example.myapplication.models.LabelAction;
 import com.example.myapplication.repository.LabelRepository;
 import com.example.myapplication.viewmodels.LabelViewModel;
 import com.example.myapplication.viewmodels.LabelViewModelFactory;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.navigation.NavigationView;
 
 import java.util.ArrayList;
@@ -56,12 +53,9 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-
-        // 2) DrawerLayout & NavigationView
         DrawerLayout drawer = binding.drawerLayout;
         NavigationView navView = binding.navView;
 
-        // 3) Grab the NavHostFragment by ID, then its NavController
         NavHostFragment navHost = (NavHostFragment)
                 getSupportFragmentManager()
                         .findFragmentById(R.id.nav_host_fragment_content_main);
@@ -70,31 +64,21 @@ public class MainActivity extends AppCompatActivity {
         }
         navController = navHost.getNavController();
 
-        // 4) AppBarConfiguration: only Inbox is top‑level (no Up arrow)
-        appBarConfig = new AppBarConfiguration.Builder(
-                R.id.nav_inbox
-        )
+        appBarConfig = new AppBarConfiguration.Builder(R.id.nav_inbox)
                 .setOpenableLayout(drawer)
                 .build();
 
-
-        // 6) Wire drawer menu items
         NavigationUI.setupWithNavController(navView, navController);
 
-        // 7) Show/hide toolbar on destination change
         navController.addOnDestinationChangedListener((controller, destination, args) -> {
             boolean isInbox = destination.getId() == R.id.nav_inbox;
-
-
-            // Lock drawer only on Inbox
             drawer.setDrawerLockMode(isInbox
                     ? DrawerLayout.LOCK_MODE_UNLOCKED
                     : DrawerLayout.LOCK_MODE_LOCKED_CLOSED
             );
         });
 
-
-        // 7) Build labels list in the drawer header
+        // Build labels list in the drawer header
         SharedPreferences prefs = getSharedPreferences("auth", Context.MODE_PRIVATE);
         token = prefs.getString("jwt_token", "");
         apiService = ApiClient.getApiService();
@@ -140,23 +124,22 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public boolean onSupportNavigateUp() {
-        // Delegate Up (“back”) to NavController
         return NavigationUI.navigateUp(navController, appBarConfig)
                 || super.onSupportNavigateUp();
     }
 
     private void showCreateLabelDialog() {
-        // 1a) Inflate your custom layout
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_new_label, null);
         EditText etName = dialogView.findViewById(R.id.etLabelName);
 
-        // 1b) Build the AlertDialog
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.new_label)                        // uses string resource
-                .setView(dialogView)                                 // pass inflated view
-                .setPositiveButton(R.string.create, (d, which) -> {  // uses string resource
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.new_label)
+                .setView(dialogView)
+                .setPositiveButton(R.string.create, (d, which) -> {
                     String name = etName.getText().toString().trim();
-                    if (!name.isEmpty()) {
+                    if (name.isEmpty()) {
+                        showErrorDialog("Invalid Name", "Please enter a label name.");
+                    } else {
                         labelViewModel.createLabel(name);
                     }
                 })
@@ -164,21 +147,20 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
-    // 2) Rename Label dialog
     private void showRenameDialog(Label label) {
-        // 2a) Create an EditText and preload the name
         EditText input = new EditText(this);
         input.setText(label.getName());
         input.setSelection(label.getName().length());
 
-        // 2b) Build the dialog
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.rename_label)
                 .setView(input)
                 .setPositiveButton(R.string.save, (d, which) -> {
                     String newName = input.getText().toString().trim();
-                    if (newName.isEmpty()) return;
-
+                    if (newName.isEmpty()) {
+                        showErrorDialog("Invalid Name", "Label name cannot be empty.");
+                        return;
+                    }
                     Label toSend = new Label(
                             label.getId(),
                             newName,
@@ -200,21 +182,12 @@ public class MainActivity extends AppCompatActivity {
                                         }
                                         adapter.submitList(list);
                                     } else {
-                                        Toast.makeText(
-                                                MainActivity.this,
-                                                R.string.rename_failed,
-                                                Toast.LENGTH_SHORT
-                                        ).show();
+                                        showErrorDialog("Rename Failed", "Could not rename label.");
                                     }
                                 }
-
                                 @Override
                                 public void onFailure(Call<Label> call, Throwable t) {
-                                    Toast.makeText(
-                                            MainActivity.this,
-                                            R.string.network_error,
-                                            Toast.LENGTH_SHORT
-                                    ).show();
+                                    showErrorDialog("Network Error", "Failed to rename label.");
                                 }
                             });
                 })
@@ -222,9 +195,8 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
-    // 3) Confirm & Delete dialog
     private void confirmAndDelete(Label label) {
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
                 .setTitle(getString(R.string.delete_label, label.getName()))
                 .setPositiveButton(R.string.delete, (d, which) -> {
                     apiService.deleteLabel("Bearer " + token, label.getId())
@@ -236,25 +208,24 @@ public class MainActivity extends AppCompatActivity {
                                         list.remove(label);
                                         adapter.submitList(list);
                                     } else {
-                                        Toast.makeText(
-                                                MainActivity.this,
-                                                R.string.delete_failed,
-                                                Toast.LENGTH_SHORT
-                                        ).show();
+                                        showErrorDialog("Delete Failed", "Could not delete label.");
                                     }
                                 }
-
                                 @Override
                                 public void onFailure(Call<Void> call, Throwable t) {
-                                    Toast.makeText(
-                                            MainActivity.this,
-                                            R.string.network_error,
-                                            Toast.LENGTH_SHORT
-                                    ).show();
+                                    showErrorDialog("Network Error", "Failed to delete label.");
                                 }
                             });
                 })
                 .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showErrorDialog(String title, String message) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton("OK", (d, w) -> d.dismiss())
                 .show();
     }
 }
