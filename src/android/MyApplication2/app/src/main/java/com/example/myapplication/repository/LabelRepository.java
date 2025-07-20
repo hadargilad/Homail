@@ -2,11 +2,14 @@ package com.example.myapplication.repository;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import android.util.Log;
+import com.google.gson.Gson;
 
 import com.example.myapplication.api.ApiService;
 import com.example.myapplication.models.Label;
-import com.example.myapplication.models.LabelRequest;
+import com.example.myapplication.models.LabelCreate;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -26,7 +29,7 @@ public class LabelRepository {
     }
 
     private void fetchLabels() {
-        api.getAllLabels(authHeader).enqueue(new Callback<List<Label>>() {
+        api.getAllLabels(authHeader).enqueue(new Callback<>() {
             @Override
             public void onResponse(Call<List<Label>> call, Response<List<Label>> response) {
                 if (response.isSuccessful() && response.body() != null) {
@@ -55,24 +58,33 @@ public class LabelRepository {
      * @param callback consumer accepting 'true' if creation succeeded, 'false' otherwise
      */
     public void createLabel(String name, Consumer<Boolean> callback) {
-        api.createLabel(authHeader, new LabelRequest(name))
-                .enqueue(new Callback<Label>() {
+        api.createLabel(authHeader, new LabelCreate(name))
+                .enqueue(new Callback<>() {
                     @Override
                     public void onResponse(Call<Label> call, Response<Label> response) {
-                        boolean success = response.isSuccessful() && response.body() != null;
-                        if (success) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            Label label = response.body();
+                            Log.d("LabelRepo", "Label created successfully: " + new Gson().toJson(label));
                             fetchLabels();
+                            callback.accept(true);
+                        } else {
+                            try {
+                                String errorJson = response.errorBody() != null ? response.errorBody().string() : "null";
+                                Log.e("LabelRepo", "Create label failed. Code: " + response.code() + ", Error body: " + errorJson);
+                            } catch (IOException e) {
+                                Log.e("LabelRepo", "Error reading errorBody", e);
+                            }
+                            callback.accept(false);
                         }
-                        callback.accept(success);
                     }
 
                     @Override
                     public void onFailure(Call<Label> call, Throwable t) {
+                        Log.e("LabelRepo", "Network error creating label", t);
                         callback.accept(false);
                     }
                 });
     }
-
     /**
      * Triggers a reload of labels from the server.
      */

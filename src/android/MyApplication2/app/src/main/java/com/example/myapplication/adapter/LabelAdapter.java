@@ -131,7 +131,7 @@ public class LabelAdapter extends ListAdapter<Label, LabelAdapter.LabelViewHolde
     }
 
     private static final DiffUtil.ItemCallback<Label> DIFF_CALLBACK =
-            new DiffUtil.ItemCallback<Label>() {
+            new DiffUtil.ItemCallback<>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull Label oldItem, @NonNull Label newItem) {
                     // Items are the same if they share the same unique ID

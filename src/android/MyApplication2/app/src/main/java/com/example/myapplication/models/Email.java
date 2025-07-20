@@ -4,8 +4,10 @@ package com.example.myapplication.models;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import com.google.gson.annotations.SerializedName;
 
 public class Email {
+    @SerializedName("_id")
     private String id;
     private String sender;
     private String senderName;
@@ -23,6 +25,10 @@ public class Email {
     public Date getDate() { return this.createdAt; }
 
     public String getId() { return id; }
+
+    public Map<String, List<String>> getLabels() {
+        return labels;
+    }
 
     public void setId(String id) { this.id = id; }
 
@@ -47,6 +53,5 @@ public class Email {
     public Date getCreatedAt() { return createdAt; }
     public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
 
-    public Map<String, List<String>> getLabels() { return labels; }
     public void setLabels(Map<String, List<String>> labels) { this.labels = labels; }
 }
