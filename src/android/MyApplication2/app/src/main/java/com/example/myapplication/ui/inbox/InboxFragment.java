@@ -18,6 +18,9 @@ import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import android.widget.ImageButton;
+import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.core.view.GravityCompat;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -57,52 +60,63 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
     private static final String BASE_URL = "http://10.0.2.2:3000";
 
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             ViewGroup container,
+                             Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_inbox, container, false);
 
-        SearchView searchView = root.findViewById(R.id.searchView);
-        profileCircle = root.findViewById(R.id.profileCircle);
-        profileInitialText = root.findViewById(R.id.profileInitialText);
+        // ─── UI ELEMENTS ─────────────────────────────────────────────────────────
+        ImageButton btnMenu             = root.findViewById(R.id.btnMenu);
+        SearchView searchView           = root.findViewById(R.id.searchView);
+        profileCircle                   = root.findViewById(R.id.profileCircle);
+        profileInitialText              = root.findViewById(R.id.profileInitialText);
+        recyclerView                    = root.findViewById(R.id.recyclerView);
+        TextView tvLabelTitle           = root.findViewById(R.id.tvLabelTitle);
+        TextView emptyView              = root.findViewById(R.id.tv_empty);
+        FloatingActionButton fab        = root.findViewById(R.id.fab);
 
-        recyclerView = root.findViewById(R.id.recyclerView);
+        // ─── HOOK UP THE HAMBURGER ────────────────────────────────────────────────
+        btnMenu.setOnClickListener(v -> {
+            DrawerLayout drawer = requireActivity().findViewById(R.id.drawer_layout);
+            drawer.openDrawer(GravityCompat.START);
+        });
+
+        // ─── REST OF SETUP ────────────────────────────────────────────────────────
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-
-        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
-        String token = prefs.getString("jwt_token", null);
-
-        adapter = new EmailAdapter(this, token);
+        adapter = new EmailAdapter(this, getJwtToken());
         recyclerView.setAdapter(adapter);
 
-        DividerItemDecoration divider = new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL);
-        Drawable customDivider = ContextCompat.getDrawable(requireContext(), R.drawable.divider);
+        // ─── DIVIDER ─────────────────────────────────────────────────────────────
+        DividerItemDecoration divider =
+                new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL);
+        Drawable customDivider =
+                ContextCompat.getDrawable(requireContext(), R.drawable.divider);
         if (customDivider != null) {
             divider.setDrawable(customDivider);
             recyclerView.addItemDecoration(divider);
         }
 
-        FloatingActionButton fab = root.findViewById(R.id.fab);
+        // ─── NAVIGATION ──────────────────────────────────────────────────────────
         fab.setOnClickListener(v -> {
-            NavController navController = Navigation.findNavController(requireView());
+            NavController navController = Navigation.findNavController(root);
             navController.navigate(R.id.action_inbox_to_compose);
         });
-
         profileCircle.setOnClickListener(v -> navigateToSettings());
         profileInitialText.setOnClickListener(v -> navigateToSettings());
 
+        // ─── VIEWMODEL & ARGS ────────────────────────────────────────────────────
         viewModel = new ViewModelProvider(this).get(InboxViewModel.class);
+        final String labelName = (getArguments() != null)
+                ? getArguments().getString("labelName", "")
+                : "";
 
-        // Read the passed labelName argument
-        final String labelName;
-        if (getArguments() != null && getArguments().getString("labelName") != null) {
-            labelName = getArguments().getString("labelName");
-        } else {
-            labelName = "";
-        }
+        // set initial banner text
+        String displayLabel = labelName.isEmpty() ? "Messages" : labelName;
+        tvLabelTitle.setText(displayLabel);
 
-        ApiService apiService = ApiClient.getApiService();
-        // Fetch emails: by label if provided, otherwise all
+        // ─── FETCH EMAILS ───────────────────────────────────────────────────────
+        String token = getJwtToken();
         if (token != null) {
-            assert labelName != null;
             if (!labelName.isEmpty()) {
                 viewModel.fetchEmailsByLabel(token, labelName);
             } else {
@@ -111,36 +125,32 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
             loadUserProfile(token);
         }
 
+        // ─── OBSERVE EMAIL LIST ─────────────────────────────────────────────────
         viewModel.getEmails().observe(getViewLifecycleOwner(), emails -> {
-            TextView emptyView = root.findViewById(R.id.tv_empty);
             if (emails != null && !emails.isEmpty()) {
-                // populate list
                 adapter.setEmails(emails);
                 recyclerView.setVisibility(View.VISIBLE);
                 emptyView.setVisibility(View.GONE);
             } else {
-                // show empty state
-                String displayName = labelName.isEmpty() ? "Messages" : labelName;
-                emptyView.setText(labelName + " is empty");
+                emptyView.setText(displayLabel + " is empty");
                 recyclerView.setVisibility(View.GONE);
                 emptyView.setVisibility(View.VISIBLE);
             }
         });
 
-        // Search functionality
+        // ─── SEARCH ─────────────────────────────────────────────────────────────
+        ApiService apiService = ApiClient.getApiService();
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
                 performSearch(query, token, apiService);
                 return true;
             }
-
             @Override
             public boolean onQueryTextChange(String newText) {
                 if (newText.length() >= 3) {
                     performSearch(newText, token, apiService);
-                } else if (newText.length() == 0) {
-                    // restore original list
+                } else if (newText.isEmpty()) {
                     if (!labelName.isEmpty()) {
                         viewModel.fetchEmailsByLabel(token, labelName);
                     } else {
@@ -152,6 +162,12 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         });
 
         return root;
+    }
+
+    private String getJwtToken() {
+        SharedPreferences prefs =
+                requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
+        return prefs.getString("jwt_token", null);
     }
 
     private void navigateToSettings() {

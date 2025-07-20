@@ -4,27 +4,46 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    tools:context=".ui.inbox.InboxFragment">
 
     <LinearLayout
         android:orientation="vertical"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <!-- HEADER: Search + Profile -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:background="@drawable/bg_header"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="8dp"
-            android:gravity="center_vertical">
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp">
 
+            <!-- 1) Hamburger / drawer toggle -->
+            <ImageButton
+                android:id="@+id/btnMenu"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="12dp"
+                android:src="@drawable/ic_menu_hamburger"
+                android:contentDescription="open"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                app:tint="?attr/colorOnSurface" />
 
             <androidx.appcompat.widget.SearchView
                 android:id="@+id/searchView"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:queryHint="Search emails" />
+                android:queryHint="@string/search_emails"
+                app:iconifiedByDefault="false" />
 
             <FrameLayout
                 android:layout_width="48dp"
@@ -35,53 +54,60 @@
                     android:id="@+id/profileCircle"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
                     android:background="@drawable/circle_gray_bg"
-                    android:contentDescription="Profile picture" />
+                    android:contentDescription="@string/profile_picture"
+                    android:scaleType="centerCrop" />
 
                 <TextView
                     android:id="@+id/profileInitialText"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:background="@drawable/circle_gray_bg"
                     android:gravity="center"
-                    android:textStyle="bold"
                     android:textColor="@android:color/white"
                     android:textSize="18sp"
-                    android:background="@drawable/circle_gray_bg"
+                    android:textStyle="bold"
                     android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
 
+        <!-- LABEL TITLE -->
+        <TextView
+            android:id="@+id/tvLabelTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="16dp"
+            android:text="@string/default_label_title"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="?attr/colorOnSurface"/>
+
+        <!-- EMAIL LIST -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerView"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            tools:listitem="@layout/item_email" />
+            tools:listitem="@layout/item_email"/>
 
+        <!-- EMPTY STATE -->
         <TextView
             android:id="@+id/tv_empty"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"
+            android:text="@string/no_messages"
             android:textSize="16sp"
-            android:textColor="?attr/colorOnSurface"
-            android:visibility="gone"
-            tools:text="No messages" />
-
-
+            android:visibility="gone"/>
     </LinearLayout>
 
-    <!-- Compose new mail button -->
+    <!-- FAB -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_marginEnd="@dimen/fab_margin"
-        android:layout_marginBottom="16dp"
+        android:layout_margin="@dimen/fab_margin"
         android:contentDescription="@string/compose_mail"
-        app:backgroundTint="#6aa9ff"
-        app:srcCompat="@android:drawable/ic_dialog_email" />
-
+        app:srcCompat="@android:drawable/ic_dialog_email"/>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
