@@ -18,6 +18,7 @@
         <item name="colorOnError">@color/colorOnError</item>
         <!-- Status bar uses a slightly darker primary -->
         <item name="android:statusBarColor">#19296B</item>
+
     </style>
 
     <!-- Alias AppTheme to point at your real theme -->
@@ -36,5 +37,7 @@
     <!-- Light popup overlay (e.g. menus, dialogs) -->
     <style name="Theme.MyApplication.PopupOverlay"
         parent="ThemeOverlay.MaterialComponents.Light"/>
+
+
 
 </resources>
