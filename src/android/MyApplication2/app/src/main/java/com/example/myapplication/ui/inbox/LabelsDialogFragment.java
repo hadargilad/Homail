@@ -3,13 +3,13 @@ package com.example.myapplication.ui.inbox;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.util.Log;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,6 +22,7 @@ import com.example.myapplication.api.ApiClient;
 import com.example.myapplication.api.ApiService;
 import com.example.myapplication.models.Label;
 import com.example.myapplication.models.LabelRequest;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,8 +39,6 @@ public class LabelsDialogFragment extends DialogFragment {
     private List<Label> labels = new ArrayList<>();
 
     private String mailId;
-
-    // מפת התוויות של המייל, key = userId, value = רשימת label IDs
     private Map<String, List<String>> labelsMap;
 
     public static LabelsDialogFragment newInstance(String mailId, Map<String, List<String>> labelsMap) {
@@ -49,6 +48,15 @@ public class LabelsDialogFragment extends DialogFragment {
         args.putSerializable("labelsMap", (java.io.Serializable) labelsMap);
         fragment.setArguments(args);
         return fragment;
+    }
+
+    // Custom alert dialog helper
+    private void showAlert(String title, String message) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton("OK", (dialog, which) -> dialog.dismiss())
+                .show();
     }
 
     @Nullable
@@ -67,12 +75,6 @@ public class LabelsDialogFragment extends DialogFragment {
         if (getArguments() != null) {
             mailId = getArguments().getString("mailId");
             labelsMap = (Map<String, List<String>>) getArguments().getSerializable("labelsMap");
-
-            SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
-            String userId = prefs.getString("userId", null);
-
-            if (userId == null) Log.e("LabelsDialogFragment", "userId is null");
-            if (labelsMap == null) Log.e("LabelsDialogFragment", "labelsMap is null");
         }
 
         fetchLabelsFromServer();
@@ -81,10 +83,11 @@ public class LabelsDialogFragment extends DialogFragment {
     }
 
     private void fetchLabelsFromServer() {
-        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
+        SharedPreferences prefs = requireActivity()
+                .getSharedPreferences("auth", Context.MODE_PRIVATE);
         String token = prefs.getString("jwt_token", null);
         if (token == null) {
-            Toast.makeText(getContext(), "User not authenticated", Toast.LENGTH_SHORT).show();
+            showAlert("Auth Error", "User not authenticated");
             dismiss();
             return;
         }
@@ -97,73 +100,61 @@ public class LabelsDialogFragment extends DialogFragment {
             public void onResponse(Call<List<Label>> call, Response<List<Label>> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     labels.clear();
-
                     for (Label label : response.body()) {
-                        String name = label.getName().toLowerCase();
-                        if (!name.equals("sent")) {
+                        if (!"sent".equalsIgnoreCase(label.getName())) {
                             labels.add(label);
                         }
                     }
-
                     adapter.notifyDataSetChanged();
                 } else {
-
-                    Log.e("LabelsDialogFragment", "Failed to add label. Code: " + response.code() + ", message: " + response.message());
-                    Toast.makeText(getContext(), "Failed to load labels", Toast.LENGTH_SHORT).show();
+                    Log.e("LabelsDialog", "Load failed: " + response.code());
+                    showAlert("Load Error", "Failed to load labels");
                     dismiss();
                 }
             }
 
             @Override
             public void onFailure(Call<List<Label>> call, Throwable t) {
-                Toast.makeText(getContext(), "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                showAlert("Network Error", t.getMessage());
                 dismiss();
             }
         });
     }
 
     private class LabelsAdapter extends RecyclerView.Adapter<LabelsAdapter.LabelViewHolder> {
-
         private List<Label> labels;
-
-        LabelsAdapter(List<Label> labels) {
-            this.labels = labels;
-        }
+        LabelsAdapter(List<Label> labels) { this.labels = labels; }
 
         @NonNull
         @Override
         public LabelViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View itemView = LayoutInflater.from(parent.getContext())
+            View item = LayoutInflater.from(parent.getContext())
                     .inflate(R.layout.item_custom_label, parent, false);
-            return new LabelViewHolder(itemView);
+            return new LabelViewHolder(item);
         }
 
         @Override
-        public void onBindViewHolder(@NonNull LabelViewHolder holder, int position) {
-            Label label = labels.get(position);
-            holder.labelName.setText(label.getName());
+        public void onBindViewHolder(@NonNull LabelViewHolder holder, int pos) {
+            Label lbl = labels.get(pos);
+            holder.labelName.setText(lbl.getName());
 
-            SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
+            SharedPreferences prefs = requireActivity()
+                    .getSharedPreferences("auth", Context.MODE_PRIVATE);
             String userId = prefs.getString("userId", null);
 
-            boolean labelExists = false;
+            boolean exists = false;
             if (labelsMap != null && userId != null) {
-                List<String> userLabelIds = labelsMap.get(userId);
-                if (userLabelIds != null) {
-                    labelExists = userLabelIds.contains(label.getId());
-                }
+                List<String> userLabels = labelsMap.get(userId);
+                if (userLabels != null) exists = userLabels.contains(lbl.getId());
             }
-
-            holder.isLabelAdded = labelExists;
-            holder.currentLabelId = label.getId();
-
-            holder.addButton.setText(labelExists ? "Remove" : "Add");
+            holder.isLabelAdded = exists;
+            holder.currentLabelId = lbl.getId();
+            holder.addButton.setText(exists ? "Remove" : "Add");
 
             holder.addButton.setOnClickListener(v -> {
                 if (holder.isLabelAdded) {
                     removeLabelFromMail(holder.currentLabelId, holder, userId);
                 } else {
-
                     addLabelToMail(holder.currentLabelId, holder, userId);
                 }
             });
@@ -189,103 +180,81 @@ public class LabelsDialogFragment extends DialogFragment {
     }
 
     private void addLabelToMail(String labelId, LabelsAdapter.LabelViewHolder holder, String userId) {
-        Log.d("LabelsDialogFragment", "Adding label with ID: " + labelId);
-        if (mailId == null || mailId.isEmpty()) {
-            Toast.makeText(getContext(), "Mail ID not available", Toast.LENGTH_SHORT).show();
+        if (mailId == null) {
+            showAlert("Error", "Mail ID not available");
             return;
         }
-
-        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
+        SharedPreferences prefs = requireActivity()
+                .getSharedPreferences("auth", Context.MODE_PRIVATE);
         String token = prefs.getString("jwt_token", null);
         if (token == null) {
-            Toast.makeText(getContext(), "User not authenticated", Toast.LENGTH_SHORT).show();
+            showAlert("Auth Error", "User not authenticated");
             return;
         }
 
         ApiService apiService = ApiClient.getApiService();
-        String authHeader = "Bearer " + token;
-
-        LabelRequest request = new LabelRequest(labelId);
-        apiService.addLabelToMail(authHeader, mailId, request).enqueue(new Callback<Void>() {
+        String header = "Bearer " + token;
+        LabelRequest req = new LabelRequest(labelId);
+        apiService.addLabelToMail(header, mailId, req).enqueue(new Callback<Void>() {
             @Override
-            public void onResponse(Call<Void> call, Response<Void> response) {
-                if (response.isSuccessful()) {
-                    Toast.makeText(getContext(), "Label added successfully", Toast.LENGTH_SHORT).show();
-
+            public void onResponse(Call<Void> call, Response<Void> resp) {
+                if (resp.isSuccessful()) {
+                    showAlert("Success", "Label added successfully");
                     if (labelsMap != null && userId != null) {
                         List<String> userLabels = labelsMap.get(userId);
                         if (userLabels != null && !userLabels.contains(labelId)) {
                             userLabels.add(labelId);
                         }
                     }
-
                     holder.addButton.setText("Remove");
                     holder.isLabelAdded = true;
                     adapter.notifyDataSetChanged();
                 } else {
-                    try {
-                        String errorBody = response.errorBody() != null ? response.errorBody().string() : "No error body";
-                        Log.e("LabelsDialogFragment", "Failed to add label. Code: " + response.code() + ", error: " + errorBody);
-                    } catch (Exception e) {
-                        Log.e("LabelsDialogFragment", "Error reading errorBody", e);
-                    }
-                    Toast.makeText(getContext(), "Failed to add label", Toast.LENGTH_SHORT).show();
+                    showAlert("Add Failed", "Failed to add label");
                 }
             }
-
             @Override
             public void onFailure(Call<Void> call, Throwable t) {
-                Log.e("LabelsDialogFragment", "Network error adding label", t);
-                Toast.makeText(getContext(), "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                showAlert("Network Error", t.getMessage());
             }
         });
     }
 
     private void removeLabelFromMail(String labelId, LabelsAdapter.LabelViewHolder holder, String userId) {
-
-        Log.d("LabelsDialogFragment", "Removing label with ID: " + labelId);
-        if (mailId == null || mailId.isEmpty()) {
-            Toast.makeText(getContext(), "Mail ID not available", Toast.LENGTH_SHORT).show();
+        if (mailId == null) {
+            showAlert("Error", "Mail ID not available");
             return;
         }
-
-        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
+        SharedPreferences prefs = requireActivity()
+                .getSharedPreferences("auth", Context.MODE_PRIVATE);
         String token = prefs.getString("jwt_token", null);
         if (token == null) {
-            Toast.makeText(getContext(), "User not authenticated", Toast.LENGTH_SHORT).show();
+            showAlert("Auth Error", "User not authenticated");
             return;
         }
 
         ApiService apiService = ApiClient.getApiService();
-        String authHeader = "Bearer " + token;
-
-        LabelRequest request = new LabelRequest(labelId);
-        apiService.removeLabelFromMail(authHeader, mailId, request).enqueue(new Callback<Void>() {
+        String header = "Bearer " + token;
+        LabelRequest req = new LabelRequest(labelId);
+        apiService.removeLabelFromMail(header, mailId, req).enqueue(new Callback<Void>() {
             @Override
-            public void onResponse(Call<Void> call, Response<Void> response) {
-                if (response.isSuccessful()) {
-                    Toast.makeText(getContext(), "Label removed successfully", Toast.LENGTH_SHORT).show();
-
-                    // עדכון המפה המקומית
+            public void onResponse(Call<Void> call, Response<Void> resp) {
+                if (resp.isSuccessful()) {
+                    showAlert("Success", "Label removed successfully");
                     if (labelsMap != null && userId != null) {
                         List<String> userLabels = labelsMap.get(userId);
-                        if (userLabels != null) {
-                            userLabels.remove(labelId);
-                        }
+                        if (userLabels != null) userLabels.remove(labelId);
                     }
-
                     holder.addButton.setText("Add");
                     holder.isLabelAdded = false;
-
                     adapter.notifyDataSetChanged();
                 } else {
-                    Toast.makeText(getContext(), "Failed to remove label", Toast.LENGTH_SHORT).show();
+                    showAlert("Remove Failed", "Failed to remove label");
                 }
             }
-
             @Override
             public void onFailure(Call<Void> call, Throwable t) {
-                Toast.makeText(getContext(), "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                showAlert("Network Error", t.getMessage());
             }
         });
     }

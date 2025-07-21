@@ -1,11 +1,11 @@
 package com.example.myapplication.ui.inbox;
 
 import okhttp3.ResponseBody;
-
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.Patterns;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,8 +22,6 @@ import com.example.myapplication.api.ApiClient;
 import com.example.myapplication.api.ApiService;
 import com.example.myapplication.models.CreateEmailRequest;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-
-import java.util.Collections;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -80,7 +78,6 @@ public class ComposeFragment extends Fragment {
                         + "\nSubject: " + subject + "\n\n" + body
                         : "");
             } else {
-                // new
                 recipientsEditText.setText("");
                 subjectEditText.setText("");
                 bodyEditText.setText("");
@@ -98,10 +95,21 @@ public class ComposeFragment extends Fragment {
         String subject    = subjectEditText.getText().toString().trim();
         String body       = bodyEditText.getText().toString().trim();
 
+        // basic empty check
         if (recipients.isEmpty() || subject.isEmpty() || body.isEmpty()) {
             statusTextView.setText("All fields are required");
             showErrorDialog("Missing Fields", "Please fill in recipients, subject, and body.");
             return;
+        }
+
+        // validate email format (single or comma-separated)
+        String[] addrs = recipients.split(",");
+        for (String addr : addrs) {
+            String email = addr.trim();
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                showErrorDialog("Invalid Email", "Please enter a valid email address: " + email);
+                return;
+            }
         }
 
         CreateEmailRequest request = new CreateEmailRequest(recipients, subject, body, saveAsDraft);
@@ -113,24 +121,29 @@ public class ComposeFragment extends Fragment {
         Log.d("ComposeFragment", "Subject: " + subject);
         Log.d("ComposeFragment", "Body: " + body);
         Log.d("ComposeFragment", "Save as draft? " + saveAsDraft);
-        call.enqueue(new Callback<>() {
+        call.enqueue(new Callback<ResponseBody>() {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 if (response.isSuccessful()) {
                     statusTextView.setText(saveAsDraft ? "Saved as draft" : "Email sent!");
-                    Toast.makeText(getActivity(), saveAsDraft ? "Saved as draft" : "Email sent!", Toast.LENGTH_LONG).show();
+                    showInfoDialog(saveAsDraft ? "Draft Saved" : "Sent", saveAsDraft ?
+                            "Your draft has been saved." : "Your email was sent successfully.");
                     if (!saveAsDraft && getActivity() != null) {
                         getActivity().getSupportFragmentManager().popBackStack();
-
                     }
+                } else {
+                    statusTextView.setText("Error sending email");
+                    showErrorDialog("Error", "Server returned error: " + response.code());
+                }
+            }
 
-                    @Override
-                    public void onFailure(Call<ResponseBody> call, Throwable t) {
-                        statusTextView.setText("Network error");
-                        showErrorDialog("Network Error", t.getMessage());
-                        Log.e("ComposeFragment", "Network error", t);
-                    }
-                });
+            @Override
+            public void onFailure(Call<ResponseBody> call, Throwable t) {
+                statusTextView.setText("Network error");
+                showErrorDialog("Network Error", t.getMessage());
+                Log.e("ComposeFragment", "Network error", t);
+            }
+        });
     }
 
     // Helper for errors

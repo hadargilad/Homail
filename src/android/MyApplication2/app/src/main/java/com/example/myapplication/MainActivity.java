@@ -42,10 +42,10 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private LabelViewModel labelViewModel;
     private ApiService apiService;
-    private String token;
     private LabelAdapter adapter;
     private AppBarConfiguration appBarConfig;
     private NavController navController;
+    private SharedPreferences prefs;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,42 +53,44 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        // initialize SharedPreferences and API
+        prefs = getSharedPreferences("auth", Context.MODE_PRIVATE);
+        apiService = ApiClient.getApiService();
 
+        // setup navigation drawer
         DrawerLayout drawer = binding.drawerLayout;
         NavigationView navView = binding.navView;
-
-        NavHostFragment navHost = (NavHostFragment)
-                getSupportFragmentManager()
-                        .findFragmentById(R.id.nav_host_fragment_content_main);
+        NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.nav_host_fragment_content_main);
         if (navHost == null) {
             throw new IllegalStateException("NavHostFragment not found. Check your activity_main.xml");
         }
         navController = navHost.getNavController();
-
         appBarConfig = new AppBarConfiguration.Builder(R.id.nav_inbox)
                 .setOpenableLayout(drawer)
                 .build();
-
         NavigationUI.setupWithNavController(navView, navController);
 
+        // Listen to navigation changes to enable drawer and reload labels when entering inbox
         navController.addOnDestinationChangedListener((controller, destination, args) -> {
             boolean isInbox = destination.getId() == R.id.nav_inbox;
             drawer.setDrawerLockMode(isInbox
                     ? DrawerLayout.LOCK_MODE_UNLOCKED
                     : DrawerLayout.LOCK_MODE_LOCKED_CLOSED
             );
+            if (isInbox && labelViewModel != null) {
+                labelViewModel.reloadLabels();
+            }
         });
 
-        // Build labels list in the drawer header
-        SharedPreferences prefs = getSharedPreferences("auth", Context.MODE_PRIVATE);
-        token = prefs.getString("jwt_token", "");
-        apiService = ApiClient.getApiService();
-        LabelRepository repo = new LabelRepository(apiService, "Bearer " + token);
+        // Initialize repository and viewmodel
+        LabelRepository repo = new LabelRepository(apiService, prefs);
         labelViewModel = new ViewModelProvider(
                 this,
                 new LabelViewModelFactory(repo)
         ).get(LabelViewModel.class);
 
+        // Build labels list in the drawer header
         View header = navView.getHeaderView(0);
         RecyclerView rvLabels = header.findViewById(R.id.rv_labels);
         rvLabels.setLayoutManager(new LinearLayoutManager(this));
@@ -120,6 +122,7 @@ public class MainActivity extends AppCompatActivity {
             drawer.close();
         });
 
+        // Observe labels LiveData
         labelViewModel.getLabels().observe(this, adapter::submitList);
     }
 
@@ -162,30 +165,18 @@ public class MainActivity extends AppCompatActivity {
                         showErrorDialog("Invalid Name", "Label name cannot be empty.");
                         return;
                     }
-                    Label toSend = new Label(
-                            label.getId(),
-                            newName,
-                            label.getUnreadCount(),
-                            label.getIconResId()
-                    );
-                    apiService.patchLabel("Bearer " + token, label.getId(), toSend)
+                    String header = "Bearer " + prefs.getString("jwt_token", "");
+                    apiService.patchLabel(header, label.getId(), label)
                             .enqueue(new Callback<Label>() {
                                 @Override
                                 public void onResponse(Call<Label> call, Response<Label> resp) {
                                     if (resp.isSuccessful() && resp.body() != null) {
-                                        Label updated = resp.body();
-                                        List<Label> list = new ArrayList<>(adapter.getCurrentList());
-                                        for (int i = 0; i < list.size(); i++) {
-                                            if (list.get(i).getId().equals(updated.getId())) {
-                                                list.set(i, updated);
-                                                break;
-                                            }
-                                        }
-                                        adapter.submitList(list);
+                                        labelViewModel.reloadLabels();
                                     } else {
                                         showErrorDialog("Rename Failed", "Could not rename label.");
                                     }
                                 }
+
                                 @Override
                                 public void onFailure(Call<Label> call, Throwable t) {
                                     showErrorDialog("Network Error", "Failed to rename label.");
@@ -200,18 +191,18 @@ public class MainActivity extends AppCompatActivity {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(getString(R.string.delete_label, label.getName()))
                 .setPositiveButton(R.string.delete, (d, which) -> {
-                    apiService.deleteLabel("Bearer " + token, label.getId())
+                    String header = "Bearer " + prefs.getString("jwt_token", "");
+                    apiService.deleteLabel(header, label.getId())
                             .enqueue(new Callback<Void>() {
                                 @Override
                                 public void onResponse(Call<Void> call, Response<Void> resp) {
                                     if (resp.isSuccessful()) {
-                                        List<Label> list = new ArrayList<>(adapter.getCurrentList());
-                                        list.remove(label);
-                                        adapter.submitList(list);
+                                        labelViewModel.reloadLabels();
                                     } else {
                                         showErrorDialog("Delete Failed", "Could not delete label.");
                                     }
                                 }
+
                                 @Override
                                 public void onFailure(Call<Void> call, Throwable t) {
                                     showErrorDialog("Network Error", "Failed to delete label.");
