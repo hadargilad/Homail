@@ -32,6 +32,8 @@
     <string name="delete_label">Delete “%1$s”?</string>
     <string name="delete">Delete</string>
     <string name="delete_failed">Delete failed</string>
+    <string name="label_name">label_name</string>
+    <string name="remove">remove</string>
 
 
     <string-array name="gender_options">
