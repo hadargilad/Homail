@@ -23,6 +23,8 @@ import com.example.myapplication.api.ApiService;
 import com.example.myapplication.models.CreateEmailRequest;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.Collections;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -105,31 +107,21 @@ public class ComposeFragment extends Fragment {
         CreateEmailRequest request = new CreateEmailRequest(recipients, subject, body, saveAsDraft);
         statusTextView.setText("Sending...");
 
-        apiService.createMessage("Bearer " + token, request)
-                .enqueue(new Callback<>() {
-                    @Override
-                    public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
-                        if (response.isSuccessful()) {
-                            String successMsg = saveAsDraft ? "Saved as draft" : "Email sent!";
-                            statusTextView.setText(successMsg);
-                            showInfoDialog("Success", successMsg);
-                            if (!saveAsDraft && getActivity() != null) {
-                                getActivity().getSupportFragmentManager().popBackStack();
-                            }
-                        } else {
-                            String errorBody = "Unable to read error details";
-                            try {
-                                if (response.errorBody() != null)
-                                    errorBody = response.errorBody().string();
-                            } catch (Exception e) {
-                                Log.e("ComposeFragment", "Error reading errorBody", e);
-                            }
-                            String failMsg = "Error " + response.code();
-                            statusTextView.setText(failMsg);
-                            showErrorDialog("Send Failed (HTTP " + response.code() + ")", errorBody);
-                            Log.e("ComposeFragment",
-                                    "Failed code: " + response.code() + ", body: " + errorBody);
-                        }
+        Log.d("ComposeFragment", "JWT Token: " + token);
+        Call<ResponseBody> call = apiService.createMessage("Bearer " + token, request);
+        Log.d("ComposeFragment", "Sending email to: " + recipients);
+        Log.d("ComposeFragment", "Subject: " + subject);
+        Log.d("ComposeFragment", "Body: " + body);
+        Log.d("ComposeFragment", "Save as draft? " + saveAsDraft);
+        call.enqueue(new Callback<>() {
+            @Override
+            public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                if (response.isSuccessful()) {
+                    statusTextView.setText(saveAsDraft ? "Saved as draft" : "Email sent!");
+                    Toast.makeText(getActivity(), saveAsDraft ? "Saved as draft" : "Email sent!", Toast.LENGTH_LONG).show();
+                    if (!saveAsDraft && getActivity() != null) {
+                        getActivity().getSupportFragmentManager().popBackStack();
+
                     }
 
                     @Override

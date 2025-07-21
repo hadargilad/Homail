@@ -1,13 +1,18 @@
 package com.example.myapplication.viewmodels;
 
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import com.example.myapplication.models.Label;
 import com.example.myapplication.repository.LabelRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * ViewModel for managing and filtering labels by the current user.
+ */
 public class LabelViewModel extends ViewModel {
     private final LabelRepository repo;
 
@@ -16,7 +21,7 @@ public class LabelViewModel extends ViewModel {
     }
 
     /**
-     * Returns LiveData observing the list of labels.
+     * Returns LiveData observing the list of labels, filtered by the current user's ID.
      */
     public LiveData<List<Label>> getLabels() {
         return repo.getLabelsLiveData();
@@ -27,10 +32,8 @@ public class LabelViewModel extends ViewModel {
      * @param name the name of the new label
      */
     public void createLabel(String name) {
-        // Delegate to the repository to create the label in the backend/database
         repo.createLabel(name, result -> {
-            // On success or failure, you can refresh the labels or handle errors
-            // Here we simply trigger a reload of labels from the repository
+            // Trigger a reload of labels after creation
             repo.reloadLabels();
         });
     }

@@ -32,6 +32,7 @@ import com.google.android.material.switchmaterial.SwitchMaterial;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.Calendar;
+import java.util.regex.Pattern;
 
 import okhttp3.ResponseBody;
 import retrofit2.Call;
@@ -50,6 +51,9 @@ public class SettingsFragment extends Fragment {
     private String token, userId;
     private Uri selectedImageUri = null;
     private ActivityResultLauncher<String> pickImageLauncher;
+
+    private static final Pattern PASSWORD_PATTERN =
+            Pattern.compile("(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{8,}");
 
     @Nullable
     @Override
@@ -127,6 +131,17 @@ public class SettingsFragment extends Fragment {
             String password        = passwordInput.getText().toString();
             String confirmPassword = confirmPasswordInput.getText().toString();
             String phone           = phoneInput.getText().toString().trim();
+
+            // New: enforce complexity
+            if (!TextUtils.isEmpty(password)
+                    && !PASSWORD_PATTERN.matcher(password).matches()) {
+                showErrorDialog(
+                        "Weak Password",
+                        "Password must be at least 8 characters and include at least one letter and one number."
+                );
+                return;
+            }
+
 
             if (!TextUtils.isEmpty(password) && !password.equals(confirmPassword)) {
                 showErrorDialog("Password Mismatch", "Passwords do not match");

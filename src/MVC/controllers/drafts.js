@@ -8,7 +8,7 @@ const { getLabelIdByNameForUser } = require('../services/labels');
 
 exports.getAllDrafts = async (req, res) => {
   const userId = req.user.id;
-  const draftLabelId = await getLabelIdByNameForUser(userId, 'draft');
+  const draftLabelId = await getLabelIdByNameForUser(userId, 'Drafts');
   const drafts = getAllMessages().filter(
     m => m.sender === userId && (m.labels?.[userId] || []).some(id => id.toString() === draftLabelId.toString())
   );
@@ -19,7 +19,7 @@ exports.getAllDrafts = async (req, res) => {
 exports.getDraftById = async (req, res) => {
   const userId = req.user.id;
   const id = req.params.id;
-  const draftLabelId = await getLabelIdByNameForUser(userId, 'draft');
+  const draftLabelId = await getLabelIdByNameForUser(userId, 'Drafts');
   const message = getMessageById(id);
 
   if (!message || message.sender !== userId || !(message.labels?.[userId] || []).some(l => l.toString() === draftLabelId.toString())) {
@@ -32,12 +32,38 @@ exports.getDraftById = async (req, res) => {
 exports.updateDraft = async (req, res) => {
   const userId = req.user.id;
   const id = req.params.id;
-  const draftLabelId = await getLabelIdByNameForUser(userId, 'draft');
-  const message = getMessageById(id);
+  const draftLabelId = await getLabelIdByNameForUser(userId, 'Drafts');
+  const message = await getMessageById(id);
 
-  if (!message || message.sender !== userId || !(message.labels?.[userId] || []).some(l => l.toString() === draftLabelId.toString())) {
-    return res.status(404).json({ error: 'Draft not found' });
-  }
+ if (!message) {
+  console.log("❌ message not found");
+  return res.status(404).json({ error: 'Draft not found (no message)' });
+}
+
+if (message.sender?.toString() !== userId.toString()) {
+  console.log("❌ sender mismatch");
+  console.log("message.sender =", message.sender?.toString());
+  console.log("userId =", userId.toString());
+  return res.status(404).json({ error: 'Draft not found (wrong sender)' });
+}
+
+if (!message.labels?.[userId]) {
+  console.log("❌ labels missing for user");
+  console.log("message.labels =", message.labels);
+  console.log("userId =", userId);
+  return res.status(404).json({ error: 'Draft not found (no labels for user)' });
+}
+
+const labelList = message.labels[userId].map(l => l.toString());
+const draftLabelStr = draftLabelId?.toString();
+
+if (!labelList.includes(draftLabelStr)) {
+  console.log("❌ draft label not found");
+  console.log("labels[userId] =", labelList);
+  console.log("expected draftLabelId =", draftLabelStr);
+  return res.status(404).json({ error: 'Draft not found (not marked as draft)' });
+}
+
 
   const { subject, body, recipients } = req.body;
 
@@ -74,16 +100,51 @@ exports.updateDraft = async (req, res) => {
 exports.sendDraft = async (req, res) => {
   const userId = req.user.id;
   const id = req.params.id;
-  const message = getMessageById(id);
+  const message = await getMessageById(id);
 
-  const draftLabelId = await getLabelIdByNameForUser(userId, 'draft');
-  const sentLabelId = await getLabelIdByNameForUser(userId, 'sent');
-  const inboxLabelId = await getLabelIdByNameForUser(userId, 'inbox');
-  const spamLabelId = await getLabelIdByNameForUser(userId, 'spam');
+  const draftLabelId = await getLabelIdByNameForUser(userId, 'Drafts');
+  const sentLabelId = await getLabelIdByNameForUser(userId, 'Sent');
+  const inboxLabelId = await getLabelIdByNameForUser(userId, 'Inbox');
+  const spamLabelId = await getLabelIdByNameForUser(userId, 'Spam');
 
-  if (!message || message.sender !== userId || !(message.labels?.[userId] || []).some(l => l.toString() === draftLabelId.toString())) {
-    return res.status(404).json({ error: 'Draft not found' });
-  }
+  console.log("🔍 Checking draft access");
+console.log("userId =", userId);
+console.log("id =", id);
+console.log("message =", message);
+console.log("message.sender =", message?.sender);
+console.log("draftLabelId =", draftLabelId);
+console.log("labels[userId] =", message?.labels?.[userId]);
+
+
+  if (!message) {
+  console.log("❌ message not found");
+  return res.status(404).json({ error: 'Draft not found (no message)' });
+}
+
+if (message.sender?.toString() !== userId.toString()) {
+  console.log("❌ sender mismatch");
+  console.log("message.sender =", message.sender?.toString());
+  console.log("userId =", userId.toString());
+  return res.status(404).json({ error: 'Draft not found (wrong sender)' });
+}
+
+if (!message.labels?.[userId]) {
+  console.log("❌ labels missing for user");
+  console.log("message.labels =", message.labels);
+  console.log("userId =", userId);
+  return res.status(404).json({ error: 'Draft not found (no labels for user)' });
+}
+
+const labelList = message.labels[userId].map(l => l.toString());
+const draftLabelStr = draftLabelId?.toString();
+
+if (!labelList.includes(draftLabelStr)) {
+  console.log("❌ draft label not found");
+  console.log("labels[userId] =", labelList);
+  console.log("expected draftLabelId =", draftLabelStr);
+  return res.status(404).json({ error: 'Draft not found (not marked as draft)' });
+}
+
 
   const subject = message.subject || '';
   const body = message.body || '';

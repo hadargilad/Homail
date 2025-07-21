@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.TimeZone;
 import java.util.Locale;
@@ -22,6 +24,8 @@ import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import android.util.Log;
 import android.widget.ImageButton;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.core.view.GravityCompat;
@@ -38,6 +42,7 @@ import com.example.myapplication.R;
 import com.example.myapplication.api.ApiClient;
 import com.example.myapplication.api.ApiService;
 import com.example.myapplication.models.Email;
+import com.example.myapplication.models.LabelUtils;
 import com.example.myapplication.models.User;
 import com.example.myapplication.utils.JwtUtils;
 import com.example.myapplication.viewmodels.InboxViewModel;
@@ -61,6 +66,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
     private ImageView profileCircle;
     private TextView profileInitialText;
 
+    private ImageButton btnRefresh;
     private static final String BASE_URL = "http://10.0.2.2:3000";
 
     @Override
@@ -78,6 +84,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         TextView tvLabelTitle           = root.findViewById(R.id.tvLabelTitle);
         TextView emptyView              = root.findViewById(R.id.tv_empty);
         FloatingActionButton fab        = root.findViewById(R.id.fab);
+        btnRefresh                      = root.findViewById(R.id.btnRefresh);
 
         // ─── HOOK UP THE HAMBURGER ────────────────────────────────────────────────
         btnMenu.setOnClickListener(v -> {
@@ -88,6 +95,18 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         // ─── REST OF SETUP ────────────────────────────────────────────────────────
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         adapter = new EmailAdapter(this, getJwtToken());
+        LabelUtils.getLabelIdByUserAndName(getJwtToken(), "Drafts", new LabelUtils.LabelIdCallback() {
+            @Override
+            public void onResult(String labelId) {
+                if (labelId != null) {
+                    adapter.setDraftLabelId(labelId);
+                    adapter.notifyDataSetChanged(); // optional, in case emails already loaded
+                } else {
+                    Log.d("InboxFragment", "Draft label not found.");
+                }
+            }
+        });
+
         recyclerView.setAdapter(adapter);
 
         // ─── DIVIDER ─────────────────────────────────────────────────────────────
@@ -115,8 +134,21 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
                 : "";
 
         // set initial banner text
-        String displayLabel = labelName.isEmpty() ? "Messages" : labelName;
+        String displayLabel = labelName.isEmpty() ? "Inbox" : labelName;
         tvLabelTitle.setText(displayLabel);
+
+        // ─── REFRESH BUTTONS ───────────────────────────────────────────────────────
+        btnRefresh.setOnClickListener(v -> {
+            btnRefresh.setEnabled(false);
+            String token = getJwtToken();
+            if (token != null) {
+                if (!labelName.isEmpty()) {
+                    viewModel.fetchEmailsByLabel(token, labelName);
+                } else {
+                    viewModel.fetchEmails(token);
+                }
+            }
+        });
 
         // ─── FETCH EMAILS ───────────────────────────────────────────────────────
         String token = getJwtToken();
@@ -131,6 +163,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
 
         // ─── OBSERVE EMAIL LIST ─────────────────────────────────────────────────
         viewModel.getEmails().observe(getViewLifecycleOwner(), emails -> {
+            btnRefresh.setEnabled(true);
             if (emails != null && !emails.isEmpty()) {
                 adapter.setEmails(emails);
                 recyclerView.setVisibility(View.VISIBLE);
@@ -142,8 +175,10 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
             }
         });
 
+
         // ─── SEARCH ─────────────────────────────────────────────────────────────
         ApiService apiService = ApiClient.getApiService();
+
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
@@ -167,6 +202,20 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
 
         return root;
     }
+
+    @Override
+    public void onEditDraftClick(Email draftEmail) {
+        Log.d("InboxFragment", "Editing draft with ID: " + draftEmail.getId());
+        Bundle bundle = new Bundle();
+        bundle.putString("subject", draftEmail.getSubject());
+        bundle.putString("body", draftEmail.getBody());
+        bundle.putString("emailId", draftEmail.getId()); // אם תצטרכי לשמור
+        bundle.putStringArrayList("recipientIds", new ArrayList<>(draftEmail.getRecipients())); // מעביר כרשימת מחרוזת
+
+        NavController navController = Navigation.findNavController(requireView());
+        navController.navigate(R.id.action_inbox_to_composeDraft, bundle);
+    }
+
 
     private String getJwtToken() {
         SharedPreferences prefs =
@@ -240,6 +289,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
     public void onEmailClick(Email email) {
         Toast.makeText(requireContext(), "mailId: " + email.getId(), Toast.LENGTH_SHORT).show();
         Bundle bundle = new Bundle();
+        bundle.putString("emailId", email.getId());
         bundle.putString("senderName", email.getSenderName());
         bundle.putString("senderEmail", email.getSenderEmail());
         bundle.putString("subject", email.getSubject());

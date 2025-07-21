@@ -1,15 +1,16 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:padding="12dp"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal">
 
-    <!-- עיגול תמונת פרופיל עם רקע עיגול על ה-FrameLayout -->
+    <!-- תמונת פרופיל -->
     <FrameLayout
+        android:id="@+id/profileBackground"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:layout_marginEnd="12dp"
-        android:id="@+id/profileBackground">
+        android:layout_marginEnd="12dp">
 
         <ImageView
             android:id="@+id/senderProfileImage"
@@ -29,46 +30,74 @@
             android:visibility="gone" />
     </FrameLayout>
 
-    <!-- מכולת הטקסטים -->
+    <!-- מכולת טקסטים -->
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_weight="1"
         android:layout_height="wrap_content"
+        android:layout_weight="1"
         android:orientation="vertical">
 
-        <!-- שורה עליונה: שולח + תאריך -->
+        <!-- שורת שולח + ערוך טיוטה + שעה -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
+            <!-- שולח -->
             <TextView
                 android:id="@+id/senderText"
-                android:textStyle="bold"
-                android:textSize="16sp"
-                android:textColor="?attr/colorOnSurface"
                 android:layout_width="0dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_height="wrap_content" />
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
 
+            <!-- אייקון ערוך טיוטה -->
+            <ImageView
+                android:id="@+id/editDraftIcon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="2dp"
+                android:src="@drawable/ic_edit"
+                app:tint="@android:color/holo_red_dark"
+                android:contentDescription="Edit draft"
+                android:visibility="visible" />
+
+            <!-- טקסט ערוך טיוטה -->
+            <TextView
+                android:id="@+id/editDraftText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Edit Draft"
+                android:textColor="@android:color/holo_red_dark"
+                android:textSize="14sp"
+                android:layout_marginEnd="8dp"
+                android:visibility="visible" />
+
+            <!-- שעה -->
             <TextView
                 android:id="@+id/dateText"
-                android:textSize="12sp"
-                android:textColor="?attr/colorOnSurface"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="12sp" />
         </LinearLayout>
 
+        <!-- נושא -->
         <TextView
             android:id="@+id/subjectText"
-            android:textStyle="bold"
-            android:textSize="14sp"
-            android:textColor="?attr/colorOnSurface"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
-        <!-- שורה של body עם כוכב בצד ימין -->
+        <!-- גוף + כוכב -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -77,11 +106,11 @@
 
             <TextView
                 android:id="@+id/bodyText"
-                android:textSize="14sp"
-                android:textColor="?attr/colorOnSurface"
                 android:layout_width="0dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_height="wrap_content" />
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="14sp" />
 
             <ImageView
                 android:id="@+id/starIcon"
@@ -91,6 +120,5 @@
                 android:src="@drawable/baseline_star_outline_24"
                 android:contentDescription="Star icon" />
         </LinearLayout>
-
     </LinearLayout>
 </LinearLayout>
