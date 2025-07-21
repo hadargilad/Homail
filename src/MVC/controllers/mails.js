@@ -227,7 +227,9 @@ exports.removeLabel = async (req, res) => {
   }
 
   if (label.name === 'Spam') {
-    const urls = ((message.subject || '') + ' ' + (message.body || '')).match(/\bhttps?:\/\/[^\s]+/gi) || [];
+    const urlRegex = /\b((?:https?:\/\/)?(?:www\.)?(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?::\d{1,5})?(?:\/[^\s]*)?)\b/gi;
+    const text = (message.subject || '') + ' ' + (message.body || '');
+    const urls = text.match(urlRegex) || [];
     for (const url of urls) {
       try {
         await removeFromBlacklist(url);
