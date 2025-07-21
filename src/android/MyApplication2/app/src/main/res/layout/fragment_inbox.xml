@@ -35,15 +35,16 @@
                 android:src="@drawable/ic_menu_hamburger"
                 android:contentDescription="open"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                app:tint="?attr/colorOnSurface" />
+                app:tint="@android:color/black"    />
 
             <androidx.appcompat.widget.SearchView
                 android:id="@+id/searchView"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:queryHint="@string/search_emails"
-                app:iconifiedByDefault="false" />
+                app:queryHint="@string/search_emails"
+                app:iconifiedByDefault="false"
+                android:theme="@style/ThemeOverlay.SearchView.Black"/>
 
             <FrameLayout
                 android:layout_width="48dp"
