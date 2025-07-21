@@ -53,6 +53,7 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+
         DrawerLayout drawer = binding.drawerLayout;
         NavigationView navView = binding.navView;
 

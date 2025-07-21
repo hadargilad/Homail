@@ -61,6 +61,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
     private ImageView profileCircle;
     private TextView profileInitialText;
 
+    private ImageButton btnRefresh;
     private static final String BASE_URL = "http://10.0.2.2:3000";
 
     @Override
@@ -78,6 +79,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         TextView tvLabelTitle           = root.findViewById(R.id.tvLabelTitle);
         TextView emptyView              = root.findViewById(R.id.tv_empty);
         FloatingActionButton fab        = root.findViewById(R.id.fab);
+        btnRefresh                      = root.findViewById(R.id.btnRefresh);
 
         // ─── HOOK UP THE HAMBURGER ────────────────────────────────────────────────
         btnMenu.setOnClickListener(v -> {
@@ -115,8 +117,21 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
                 : "";
 
         // set initial banner text
-        String displayLabel = labelName.isEmpty() ? "Messages" : labelName;
+        String displayLabel = labelName.isEmpty() ? "Inbox" : labelName;
         tvLabelTitle.setText(displayLabel);
+
+        // ─── REFRESH BUTTONS ───────────────────────────────────────────────────────
+        btnRefresh.setOnClickListener(v -> {
+            btnRefresh.setEnabled(false);
+            String token = getJwtToken();
+            if (token != null) {
+                if (!labelName.isEmpty()) {
+                    viewModel.fetchEmailsByLabel(token, labelName);
+                } else {
+                    viewModel.fetchEmails(token);
+                }
+            }
+        });
 
         // ─── FETCH EMAILS ───────────────────────────────────────────────────────
         String token = getJwtToken();
@@ -131,6 +146,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
 
         // ─── OBSERVE EMAIL LIST ─────────────────────────────────────────────────
         viewModel.getEmails().observe(getViewLifecycleOwner(), emails -> {
+            btnRefresh.setEnabled(true);
             if (emails != null && !emails.isEmpty()) {
                 adapter.setEmails(emails);
                 recyclerView.setVisibility(View.VISIBLE);
@@ -142,8 +158,10 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
             }
         });
 
+
         // ─── SEARCH ─────────────────────────────────────────────────────────────
         ApiService apiService = ApiClient.getApiService();
+
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
