@@ -28,7 +28,9 @@ import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
 import com.example.myapplication.api.ApiClient;
 import com.example.myapplication.api.ApiService;
+import com.example.myapplication.models.Label;
 import com.example.myapplication.models.User;
+import com.example.myapplication.models.LabelRequest;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -43,6 +45,9 @@ public class EmailDetailFragment extends Fragment {
     private TextView body;
     private ImageView senderProfilePic;
     private TextView senderInitialText;
+
+    private String spamLabelId;
+    private String trashLabelId;
 
     private Map<String, List<String>> labelsMap;
 
@@ -62,16 +67,38 @@ public class EmailDetailFragment extends Fragment {
         senderProfilePic = view.findViewById(R.id.senderProfilePic);
         senderInitialText = view.findViewById(R.id.senderInitialText);
 
+        ImageView backButton = view.findViewById(R.id.backButton);
+        ImageView spamIcon = view.findViewById(R.id.spamIcon);
+        ImageView trashIcon = view.findViewById(R.id.trashIcon);
+
         Button replyButton = view.findViewById(R.id.replyButton);
         Button forwardButton = view.findViewById(R.id.forwardButton);
         ImageView bookmarkIcon = view.findViewById(R.id.bookmarkIcon);
 
-        // ** כאן אנחנו מאתחלים את labelsMap מתוך הבאנדל **
+        String mailId = getArguments() != null ? getArguments().getString("mailId", null) : null;
+        fetchLabelsIds();
+
+        backButton.setOnClickListener(v -> requireActivity());
         if (getArguments() != null) {
             labelsMap = (Map<String, List<String>>) getArguments().getSerializable("labelsMap");
         }
 
-        String mailId = getArguments() != null ? getArguments().getString("mailId", null) : null;
+        trashIcon.setOnClickListener(v -> {
+            if (trashLabelId != null && mailId != null) {
+                addLabelToMail(mailId, trashLabelId);
+            } else {
+                Toast.makeText(requireContext(), "Labels loading, please wait...", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        spamIcon.setOnClickListener(v -> {
+            if (spamLabelId != null && mailId != null) {
+                addLabelToMail(mailId, spamLabelId);
+            } else {
+                Toast.makeText(requireContext(), "Labels loading, please wait...", Toast.LENGTH_SHORT).show();
+            }
+        });
+
         bookmarkIcon.setOnClickListener(v -> {
             if (mailId != null) {
                 LabelsDialogFragment dialog = LabelsDialogFragment.newInstance(mailId, labelsMap);
@@ -80,6 +107,7 @@ public class EmailDetailFragment extends Fragment {
                 Toast.makeText(requireContext(), "Mail ID not available", Toast.LENGTH_SHORT).show();
             }
         });
+
 
         replyButton.setOnClickListener(v -> {
             Bundle bundle = buildBundle("reply");
@@ -199,6 +227,85 @@ public class EmailDetailFragment extends Fragment {
         bundle.putString("body", bodyText);
 
         return bundle;
+    }
+
+    private void fetchLabelsIds() {
+        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", getContext().MODE_PRIVATE);
+        String token = prefs.getString("jwt_token", null);
+        if (token == null) return;
+
+        String authHeader = "Bearer " + token;
+
+        ApiService apiService = ApiClient.getApiService();
+        apiService.getAllLabels(authHeader).enqueue(new Callback<List<Label>>() {
+            @Override
+            public void onResponse(Call<List<Label>> call, Response<List<Label>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    for (Label label : response.body()) {
+                        if ("spam".equalsIgnoreCase(label.getName())) {
+                            spamLabelId = label.getId();
+                        }
+                        if ("trash".equalsIgnoreCase(label.getName())) {
+                            trashLabelId = label.getId();
+                        }
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<Label>> call, Throwable t) {
+                // טיפול בכשל בטעינת הלייבלים
+            }
+        });
+    }
+
+    private void addLabelToMail(String mailId, String labelId) {
+        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", getContext().MODE_PRIVATE);
+        String token = prefs.getString("jwt_token", null);
+        if (token == null) {
+            Toast.makeText(requireContext(), "Authentication token missing", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String authHeader = "Bearer " + token;
+        ApiService apiService = ApiClient.getApiService();
+
+        LabelRequest labelRequest = new LabelRequest(labelId);
+
+        apiService.addLabelToMail(authHeader, mailId, labelRequest).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(requireContext(), "Label added successfully", Toast.LENGTH_SHORT).show();
+
+                    if (labelsMap != null) {
+                        // נניח שיש לך userId (אפשר להשיג מ-SharedPreferences או מהפרמטרים)
+                        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", getContext().MODE_PRIVATE);
+                        String userId = prefs.getString("userId", null);
+                        if (userId != null) {
+                            List<String> userLabels = labelsMap.get(userId);
+                            if (userLabels == null) {
+                                userLabels = new java.util.ArrayList<>();
+                            }
+                            if (!userLabels.contains(labelId)) {
+                                userLabels.add(labelId);
+                            }
+                            labelsMap.put(userId, userLabels);
+                        }
+                    }
+
+                    // אם יש לך Adapter או UI שצריך ריענון - תפעיל כאן
+                    // notifyDataSetChanged();  // לדוגמה, אם יש לך
+                } else {
+                    Toast.makeText(requireContext(), "Failed to add label", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                Toast.makeText(requireContext(), "Error adding label", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
 }

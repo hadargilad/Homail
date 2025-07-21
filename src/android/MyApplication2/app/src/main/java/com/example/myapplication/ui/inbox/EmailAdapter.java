@@ -204,7 +204,7 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
         } else {
             LabelRequest starRequest = new LabelRequest(starredLabelId);
             apiService.addLabelToMail(authHeader, emailId, starRequest)
-                    .enqueue(new Callback<Void>() {
+                    .enqueue(new Callback<>() {
                         @Override
                         public void onResponse(Call<Void> call, Response<Void> response) {
                             if (response.isSuccessful()) {
