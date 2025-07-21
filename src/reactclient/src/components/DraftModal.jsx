@@ -37,7 +37,8 @@ export default function DraftModal({ draftData, onClose, onSent }) {
 
   const handleUpdate = async () => {
     try {
-      const res = await fetch(`/api/drafts/${draftData.id}`, {
+      console.log('📤 Saving draft:', draftData);
+      const res = await fetch(`/api/drafts/${draftData._id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -74,7 +75,8 @@ export default function DraftModal({ draftData, onClose, onSent }) {
    const handleSendDraft = async () => {
     try {
       // ensure the latest edits have been persisted
-      const upd = await fetch(`/api/drafts/${draftData.id}`, {
+      console.log('📤 Sending draft:', draftData);
+      const upd = await fetch(`/api/drafts/${draftData._id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -84,7 +86,7 @@ export default function DraftModal({ draftData, onClose, onSent }) {
       });
       if (!upd.ok) throw new Error('Failed to save edits before sending');
 
-      const res = await fetch(`/api/drafts/${draftData.id}/send`, {
+      const res = await fetch(`/api/drafts/${draftData._id}/send`, {
         method: 'PUT',
         headers: { Authorization: `Bearer ${token}` },
       });
