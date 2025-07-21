@@ -44,11 +44,24 @@
         <action
             android:id="@+id/action_inbox_to_emailDetail"
             app:destination="@id/emailDetailFragment" />
+
+        <action
+            android:id="@+id/action_inbox_to_composeDraft"
+            app:destination="@id/composeDraftFragment" />
+
         <argument
             android:name="labelName"
             app:argType="string"
             android:defaultValue="" />
     </fragment>
+    <fragment
+        android:id="@+id/composeDraftFragment"
+        android:name="com.example.myapplication.ui.inbox.ComposeDraftFragment"
+        android:label="Edit Draft"
+        tools:layout="@layout/fragment_compose_draft">
+    </fragment>
+
+
 
     <fragment
         android:id="@+id/nav_splash"

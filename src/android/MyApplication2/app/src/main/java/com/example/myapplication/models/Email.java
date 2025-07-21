@@ -1,11 +1,15 @@
 package com.example.myapplication.models;
 
 
+import com.google.gson.annotations.SerializedName;
+
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
 public class Email {
+
+    @SerializedName("_id")
     private String id;
     private String sender;
     private String senderName;
@@ -16,8 +20,19 @@ public class Email {
     private Date createdAt;
     private Map<String, List<String>> labels;
 
+    private boolean saveAsDraft;
+
     public Email() {
 
+    }
+
+
+    public boolean isSaveAsDraft() {
+        return saveAsDraft;
+    }
+
+    public void setSaveAsDraft(boolean saveAsDraft) {
+        this.saveAsDraft = saveAsDraft;
     }
 
     public Date getDate() { return this.createdAt; }

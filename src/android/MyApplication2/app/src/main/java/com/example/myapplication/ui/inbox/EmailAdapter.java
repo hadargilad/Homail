@@ -26,17 +26,22 @@ import java.util.List;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-
+import com.example.myapplication.utils.JwtUtils;
+import android.util.Log;
 public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHolder> {
 
     private List<Email> emails = new ArrayList<>();
     private OnEmailClickListener listener;
     private String authToken;
 
+    private String draftLabelId;
+
+
     private static final String BASE_URL = "http://10.0.2.2:3000";
 
     public interface OnEmailClickListener {
         void onEmailClick(Email email);
+        void onEditDraftClick(Email draftEmail);
     }
 
     public EmailAdapter(OnEmailClickListener listener, String authToken) {
@@ -49,6 +54,11 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
         notifyDataSetChanged();
     }
 
+    public void setDraftLabelId(String draftLabelId) {
+        this.draftLabelId = draftLabelId;
+    }
+
+
     @Override
     public EmailViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_email, parent, false);
@@ -58,6 +68,27 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
     @Override
     public void onBindViewHolder(EmailViewHolder holder, int position) {
         Email email = emails.get(position);
+
+
+
+
+        String userId = JwtUtils.getUserIdFromToken(authToken);
+        TextView editDraftText = holder.itemView.findViewById(R.id.editDraftText);
+        ImageView editDraftIcon = holder.itemView.findViewById(R.id.editDraftIcon);
+
+        boolean isDraft = email.getLabels() != null &&
+                email.getLabels().containsKey(userId) &&
+                email.getLabels().get(userId).contains(draftLabelId);
+
+        if (isDraft) {
+            editDraftIcon.setVisibility(View.VISIBLE);
+            editDraftText.setVisibility(View.VISIBLE);
+            Log.d("EmailAdapter", "מציג כפתור טיוטה עבור: " + email.getSubject());
+        } else {
+            editDraftIcon.setVisibility(View.GONE);
+            editDraftText.setVisibility(View.GONE);
+        }
+
 
         int maxLength = 50;
         int maxLengthBody = 45;
@@ -96,6 +127,13 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
                 listener.onEmailClick(email);
             }
         });
+
+        editDraftIcon.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onEditDraftClick(email);
+            }
+        });
+
     }
 
     @Override

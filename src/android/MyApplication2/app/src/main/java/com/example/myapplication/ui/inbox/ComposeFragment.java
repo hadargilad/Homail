@@ -23,6 +23,8 @@ import com.example.myapplication.api.ApiClient;
 import com.example.myapplication.api.ApiService;
 import com.example.myapplication.models.CreateEmailRequest;
 
+import java.util.Collections;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -103,8 +105,12 @@ public class ComposeFragment extends Fragment {
         CreateEmailRequest request = new CreateEmailRequest(recipients, subject, body, saveAsDraft);
 
         statusTextView.setText("Sending...");
-
+        Log.d("ComposeFragment", "JWT Token: " + token);
         Call<ResponseBody> call = apiService.createMessage("Bearer " + token, request);
+        Log.d("ComposeFragment", "Sending email to: " + recipients);
+        Log.d("ComposeFragment", "Subject: " + subject);
+        Log.d("ComposeFragment", "Body: " + body);
+        Log.d("ComposeFragment", "Save as draft? " + saveAsDraft);
         call.enqueue(new Callback<>() {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
