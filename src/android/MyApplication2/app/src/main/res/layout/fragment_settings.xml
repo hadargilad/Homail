@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp">
+    android:padding="16dp"
+    android:background="#E7F5FB">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- כותרת ראשית -->
+        <!-- Title -->
         <TextView
             android:id="@+id/settingsTitle"
             android:layout_width="match_parent"
@@ -20,7 +23,19 @@
             android:gravity="center"
             android:layout_marginBottom="24dp" />
 
-        <!-- מיכל תמונת פרופיל עם אות ראשונית מעל -->
+        <!-- Greeting -->
+        <TextView
+            android:id="@+id/greetingText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            tools:text="Hi, User!"
+            android:textSize="18sp"
+            android:textStyle="italic"
+            android:gravity="center"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Profile container -->
         <FrameLayout
             android:layout_width="120dp"
             android:layout_height="120dp"
@@ -47,98 +62,155 @@
 
         </FrameLayout>
 
-        <!-- כפתור לבחור תמונת פרופיל -->
-        <Button
+        <!-- Upload Picture button -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/selectProfilePicButton"
+            style="@style/Widget.MaterialComponents.Button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Upload Profile Picture"
             android:layout_gravity="center"
             android:layout_marginBottom="24dp"
-            android:background="@drawable/rounded_button_blue"
-            android:textColor="@android:color/white" />
+            android:paddingVertical="8dp"
+            android:paddingHorizontal="16dp"
+            android:text="Upload Picture"
+            android:textAllCaps="false"
+            android:textColor="@android:color/white"
+            android:icon="@drawable/ic_upload"
+            app:iconGravity="textStart"
+            app:iconSize="18dp"
+            app:cornerRadius="12dp"
+            app:backgroundTint="@color/blue_default"
+            app:rippleColor="@color/blue_ripple"
+            app:pressedTranslationZ="4dp" />
 
-        <!-- שאר שדות הקלט -->
-        <EditText
-            android:id="@+id/firstNameInput"
-            android:layout_width="match_parent"
-            android:layout_height="61dp"
-            android:hint="First Name"
-            android:minHeight="48dp" />
-
-        <EditText
-            android:id="@+id/lastNameInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Last Name"
-            android:minHeight="48dp" />
-
-        <EditText
-            android:id="@+id/passwordInput"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:hint="Password"
-            android:inputType="textPassword" />
-
-        <EditText
-            android:id="@+id/confirmPasswordInput"
+        <!-- Fields container (no background rectangle) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Confirm Password"
-            android:inputType="textPassword"
-            android:minHeight="48dp" />
+            android:orientation="vertical"
+            android:layout_marginBottom="16dp"
+            android:padding="8dp">
 
-        <EditText
-            android:id="@+id/phoneInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Phone Number"
-            android:inputType="phone"
-            android:minHeight="48dp" />
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/themeSwitch"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Dark Mode"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="8dp"
-            android:textColor="?attr/colorOnSurface" />
+            <EditText
+                android:id="@+id/firstNameInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:hint="First Name"
+                android:minHeight="48dp" />
 
+            <EditText
+                android:id="@+id/lastNameInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:hint="Last Name"
+                android:minHeight="48dp" />
+
+            <EditText
+                android:id="@+id/passwordInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:hint="Password"
+                android:inputType="textPassword"
+                android:minHeight="48dp" />
+
+            <EditText
+                android:id="@+id/confirmPasswordInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:hint="Confirm Password"
+                android:inputType="textPassword"
+                android:minHeight="48dp" />
+
+            <EditText
+                android:id="@+id/phoneInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:hint="Phone Number"
+                android:inputType="phone"
+                android:minHeight="48dp" />
+
+        </LinearLayout>
+
+        <!-- Action buttons outside the fields rectangle -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
             android:weightSum="2">
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/saveBtn"
+                style="@style/Widget.MaterialComponents.Button"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginEnd="8dp"
-                android:background="@drawable/rounded_button_blue"
-                android:textColor="@android:color/white"
-                android:text="Save" />
+                android:text="Save"
+                android:textAllCaps="false"
+                app:backgroundTint="@color/blue_default"
+                app:cornerRadius="12dp"
+                app:pressedTranslationZ="4dp"
+                app:rippleColor="@color/blue_ripple" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/cancelBtn"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@drawable/rounded_button_blue"
-                android:textColor="@android:color/white"
-                android:text="Cancel" />
+                android:text="Cancel"
+                android:textAllCaps="false"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/blue_outline"
+                app:strokeWidth="1dp"
+                app:rippleColor="@color/blue_ripple" />
+
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/logoutBtn"
+        <!-- Dark Mode toggle (no rectangle) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Log out"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="8dp"
+            android:layout_marginBottom="16dp">
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/themeSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Dark Mode"
+                android:thumbTint="?attr/colorPrimary"
+                android:trackTint="?attr/colorOnSurfaceVariant" />
+
+        </LinearLayout>
+
+        <!-- Logout button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/logoutBtn"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="Logout"
+            android:textAllCaps="false"
             android:textColor="@android:color/white"
-            android:background="@drawable/rounded_button_red"
-            android:layout_marginTop="16dp" />
+            android:icon="@drawable/ic_logout"
+            app:iconTint="@android:color/white"
+            app:iconGravity="textStart"
+            app:iconSize="18dp"
+            app:cornerRadius="12dp"
+            app:backgroundTint="@color/blue_default"
+            app:rippleColor="@color/blue_ripple"
+            app:pressedTranslationZ="4dp" />
 
     </LinearLayout>
 </ScrollView>
