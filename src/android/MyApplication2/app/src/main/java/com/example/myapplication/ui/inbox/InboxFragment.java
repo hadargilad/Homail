@@ -12,8 +12,6 @@ import java.util.Locale;
 import java.text.SimpleDateFormat;
 import android.util.Log;
 import java.io.Serializable;
-import android.widget.Toast;
-
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -85,6 +83,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         TextView emptyView              = root.findViewById(R.id.tv_empty);
         FloatingActionButton fab        = root.findViewById(R.id.fab);
         btnRefresh                      = root.findViewById(R.id.btnRefresh);
+
 
         // ─── HOOK UP THE HAMBURGER ────────────────────────────────────────────────
         btnMenu.setOnClickListener(v -> {
@@ -287,7 +286,6 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
 
     @Override
     public void onEmailClick(Email email) {
-        Toast.makeText(requireContext(), "mailId: " + email.getId(), Toast.LENGTH_SHORT).show();
         Bundle bundle = new Bundle();
         bundle.putString("emailId", email.getId());
         bundle.putString("senderName", email.getSenderName());

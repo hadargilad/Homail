@@ -1,6 +1,7 @@
 package com.example.myapplication.ui.auth;
 
 import android.content.Context;
+import com.bumptech.glide.Glide;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
@@ -19,7 +20,6 @@ import androidx.fragment.app.Fragment;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.navigation.Navigation;
 
-import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
 import com.example.myapplication.api.ApiClient;
 import com.example.myapplication.api.ApiService;
@@ -31,7 +31,6 @@ import com.google.android.material.switchmaterial.SwitchMaterial;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.util.Calendar;
 import java.util.regex.Pattern;
 
 import okhttp3.ResponseBody;
@@ -132,7 +131,7 @@ public class SettingsFragment extends Fragment {
             String confirmPassword = confirmPasswordInput.getText().toString();
             String phone           = phoneInput.getText().toString().trim();
 
-            // New: enforce complexity
+            // enforce complexity
             if (!TextUtils.isEmpty(password)
                     && !PASSWORD_PATTERN.matcher(password).matches()) {
                 showErrorDialog(
@@ -141,7 +140,6 @@ public class SettingsFragment extends Fragment {
                 );
                 return;
             }
-
 
             if (!TextUtils.isEmpty(password) && !password.equals(confirmPassword)) {
                 showErrorDialog("Password Mismatch", "Passwords do not match");
@@ -195,12 +193,15 @@ public class SettingsFragment extends Fragment {
                                 profileInitialText.setVisibility(View.GONE);
                                 profileImageView.setVisibility(View.VISIBLE);
                                 String url = ApiClient.getBaseUrl() + user.getProfilePicUrl();
-                                Glide.with(requireContext())
-                                        .load(url)
-                                        .placeholder(R.drawable.circle_background)
-                                        .error(R.drawable.circle_background)
-                                        .circleCrop()
-                                        .into(profileImageView);
+                                Context context = getContext();
+                                if (context != null && isAdded()) {
+                                    Glide.with(context)
+                                            .load(url)
+                                            .placeholder(R.drawable.circle_background)
+                                            .error(R.drawable.circle_background)
+                                            .circleCrop()
+                                            .into(profileImageView);
+                                }
                             } else {
                                 showInitialWithRandomBackground(user);
                             }
