@@ -78,7 +78,9 @@ public class EmailDetailFragment extends Fragment {
         String mailId = getArguments() != null ? getArguments().getString("mailId", null) : null;
         fetchLabelsIds();
 
-        backButton.setOnClickListener(v -> requireActivity());
+        backButton.setOnClickListener(v ->
+                Navigation.findNavController(v).navigateUp()
+        );
         if (getArguments() != null) {
             labelsMap = (Map<String, List<String>>) getArguments().getSerializable("labelsMap");
         }
