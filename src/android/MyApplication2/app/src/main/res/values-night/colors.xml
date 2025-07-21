@@ -13,6 +13,7 @@
     <color name="colorSurface">#121212</color>
     <color name="colorOnSurface">#FFFFFF</color>
 
+    <color name="labelSideBar">#FFFFFF</color>
 
     <color name="colorError">#CF6679</color>
     <color name="colorOnError">#000000</color>

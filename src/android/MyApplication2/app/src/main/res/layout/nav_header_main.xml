@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:text="@string/app_name"
-            android:textColor="@android:color/black"
+            android:textColor="@color/labelSideBar"
             android:textSize="30sp"
             android:textStyle="bold" />
     </LinearLayout>

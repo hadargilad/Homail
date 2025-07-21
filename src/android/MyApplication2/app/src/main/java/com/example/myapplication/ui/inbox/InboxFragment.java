@@ -51,6 +51,10 @@ import java.util.List;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.widget.ImageView;
+import androidx.appcompat.widget.SearchView;
 
 /**
  * Fragment displaying emails, optionally filtered by label.
@@ -83,6 +87,18 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         TextView emptyView              = root.findViewById(R.id.tv_empty);
         FloatingActionButton fab        = root.findViewById(R.id.fab);
         btnRefresh                      = root.findViewById(R.id.btnRefresh);
+
+
+        // 2) Magnifier in SearchView always black:
+        //    make sure the icon view exists by un‑iconifying it
+        searchView.setIconifiedByDefault(false);
+        searchView.setIconified(false);
+        searchView.clearFocus();
+
+        ImageView mag = searchView.findViewById(
+                androidx.appcompat.R.id.search_mag_icon
+        );
+        mag.setImageTintList(ColorStateList.valueOf(Color.BLACK));
 
 
         // ─── HOOK UP THE HAMBURGER ────────────────────────────────────────────────

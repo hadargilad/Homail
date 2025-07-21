@@ -49,4 +49,13 @@
         <item name="android:backgroundTint">@color/white</item>
     </style>
 
+    <style name="ThemeOverlay.SearchView.Black" parent="ThemeOverlay.AppCompat.Light">
+        <!-- tint for all control icons (search, close, voice, etc) -->
+        <item name="colorControlNormal">@android:color/black</item>
+        <!-- text color for the query text -->
+        <item name="android:textColor">@android:color/black</item>
+        <!-- hint color for the query hint -->
+        <item name="android:textColorHint">@android:color/black</item>
+    </style>
+
 </resources>
