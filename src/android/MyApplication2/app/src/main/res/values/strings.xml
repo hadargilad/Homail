@@ -18,7 +18,7 @@
     <string name="compose_mail">New label</string>
     <string name="search_emails">Search in mail</string>
     <string name="profile_picture">Profile picture</string>
-    <string name="default_label_title">Messages</string>
+    <string name="default_label_title">Inbox</string>
     <string name="no_messages">No messages</string>
 
     <string name="new_label">New label</string>
@@ -32,6 +32,8 @@
     <string name="delete_label">Delete “%1$s”?</string>
     <string name="delete">Delete</string>
     <string name="delete_failed">Delete failed</string>
+    <string name="label_name">label_name</string>
+    <string name="remove">remove</string>
 
 
     <string-array name="gender_options">

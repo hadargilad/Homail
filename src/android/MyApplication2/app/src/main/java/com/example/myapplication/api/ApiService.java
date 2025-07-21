@@ -6,6 +6,7 @@ import com.example.myapplication.models.UpdateUserRequest;
 import com.example.myapplication.models.Label;
 import com.example.myapplication.models.CreateEmailRequest;
 import com.example.myapplication.models.LabelRequest;
+import com.example.myapplication.models.LabelCreate;
 import com.example.myapplication.models.ProfilePicBase64Request;
 import com.example.myapplication.models.User;
 import com.example.myapplication.models.SignupResponse;
@@ -132,7 +133,7 @@ public interface ApiService {
     @POST("api/labels")
     Call<Label> createLabel(
             @Header("Authorization") String authHeader,
-            @Body LabelRequest labelRequest
+            @Body LabelCreate LabelCreate
     );
 
     @GET("api/labels/{id}")

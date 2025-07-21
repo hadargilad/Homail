@@ -10,6 +10,10 @@ import java.util.Date;
 import java.util.TimeZone;
 import java.util.Locale;
 import java.text.SimpleDateFormat;
+import android.util.Log;
+import java.io.Serializable;
+import android.widget.Toast;
+
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -62,6 +66,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
     private ImageView profileCircle;
     private TextView profileInitialText;
 
+    private ImageButton btnRefresh;
     private static final String BASE_URL = "http://10.0.2.2:3000";
 
     @Override
@@ -79,6 +84,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         TextView tvLabelTitle           = root.findViewById(R.id.tvLabelTitle);
         TextView emptyView              = root.findViewById(R.id.tv_empty);
         FloatingActionButton fab        = root.findViewById(R.id.fab);
+        btnRefresh                      = root.findViewById(R.id.btnRefresh);
 
         // ─── HOOK UP THE HAMBURGER ────────────────────────────────────────────────
         btnMenu.setOnClickListener(v -> {
@@ -128,8 +134,21 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
                 : "";
 
         // set initial banner text
-        String displayLabel = labelName.isEmpty() ? "Messages" : labelName;
+        String displayLabel = labelName.isEmpty() ? "Inbox" : labelName;
         tvLabelTitle.setText(displayLabel);
+
+        // ─── REFRESH BUTTONS ───────────────────────────────────────────────────────
+        btnRefresh.setOnClickListener(v -> {
+            btnRefresh.setEnabled(false);
+            String token = getJwtToken();
+            if (token != null) {
+                if (!labelName.isEmpty()) {
+                    viewModel.fetchEmailsByLabel(token, labelName);
+                } else {
+                    viewModel.fetchEmails(token);
+                }
+            }
+        });
 
         // ─── FETCH EMAILS ───────────────────────────────────────────────────────
         String token = getJwtToken();
@@ -144,6 +163,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
 
         // ─── OBSERVE EMAIL LIST ─────────────────────────────────────────────────
         viewModel.getEmails().observe(getViewLifecycleOwner(), emails -> {
+            btnRefresh.setEnabled(true);
             if (emails != null && !emails.isEmpty()) {
                 adapter.setEmails(emails);
                 recyclerView.setVisibility(View.VISIBLE);
@@ -155,8 +175,10 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
             }
         });
 
+
         // ─── SEARCH ─────────────────────────────────────────────────────────────
         ApiService apiService = ApiClient.getApiService();
+
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
@@ -212,7 +234,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
 
         String authHeader = "Bearer " + token;
         ApiClient.getApiService().getUser(authHeader, userId)
-                .enqueue(new Callback<User>() {
+                .enqueue(new Callback<>() {
                     @Override
                     public void onResponse(Call<User> call, Response<User> response) {
                         if (response.isSuccessful() && response.body() != null) {
@@ -232,7 +254,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
                                 String firstName = user.getFirstName();
                                 profileInitialText.setText(
                                         (firstName != null && !firstName.isEmpty())
-                                                ? firstName.substring(0,1).toUpperCase(Locale.getDefault())
+                                                ? firstName.substring(0, 1).toUpperCase(Locale.getDefault())
                                                 : "?"
                                 );
                             }
@@ -265,6 +287,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
 
     @Override
     public void onEmailClick(Email email) {
+        Toast.makeText(requireContext(), "mailId: " + email.getId(), Toast.LENGTH_SHORT).show();
         Bundle bundle = new Bundle();
         bundle.putString("emailId", email.getId());
         bundle.putString("senderName", email.getSenderName());
@@ -272,6 +295,8 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         bundle.putString("subject", email.getSubject());
         bundle.putString("body", email.getBody());
         bundle.putString("senderId", email.getSender());
+        bundle.putString("mailId", email.getId());
+        bundle.putSerializable("labelsMap", (Serializable) email.getLabels());
 
         Date date = email.getDate();
         String dateString = "";

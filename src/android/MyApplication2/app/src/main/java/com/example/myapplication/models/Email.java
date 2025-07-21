@@ -6,6 +6,7 @@ import com.google.gson.annotations.SerializedName;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import com.google.gson.annotations.SerializedName;
 
 public class Email {
 
@@ -39,6 +40,10 @@ public class Email {
 
     public String getId() { return id; }
 
+    public Map<String, List<String>> getLabels() {
+        return labels;
+    }
+
     public void setId(String id) { this.id = id; }
 
     public String getSender() { return sender; }
@@ -62,6 +67,5 @@ public class Email {
     public Date getCreatedAt() { return createdAt; }
     public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
 
-    public Map<String, List<String>> getLabels() { return labels; }
     public void setLabels(Map<String, List<String>> labels) { this.labels = labels; }
 }

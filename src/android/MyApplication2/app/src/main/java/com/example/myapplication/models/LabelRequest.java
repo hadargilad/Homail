@@ -1,10 +1,11 @@
 package com.example.myapplication.models;
+import com.google.gson.annotations.SerializedName;
 
 /**
  * Request body for creating (or updating) a label via the API.
  */
 public class LabelRequest {
-
+    @SerializedName("labelId")
     private String labelId;
     private String name;
 
@@ -14,11 +15,14 @@ public class LabelRequest {
     /**
      * Construct a new LabelRequest.
      *
-     * @param name the label’s name
+     * @param labelId the label’s name
      */
-    public LabelRequest(String name) {
-        this.name = name;
+    public LabelRequest(String labelId) {
+        this.labelId = labelId;
     }
+//    public LabelRequest(String name) {
+//        this.name = name;
+//    }
 
     /**
      * @return the label’s ID

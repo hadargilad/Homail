@@ -1,9 +1,13 @@
 package com.example.myapplication.ui.inbox;
 
+import java.util.List;
+import java.util.Map;
+
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import java.text.SimpleDateFormat;
 import androidx.navigation.Navigation;
+import android.widget.Toast;
 
 import java.util.Date;
 import java.util.Locale;
@@ -40,6 +44,8 @@ public class EmailDetailFragment extends Fragment {
     private ImageView senderProfilePic;
     private TextView senderInitialText;
 
+    private Map<String, List<String>> labelsMap;
+
     // כתובת הבסיס של השרת שלך (שנה לפי הכתובת שלך)
     private static final String BASE_URL = "http://10.0.2.2:3000";
 
@@ -58,7 +64,22 @@ public class EmailDetailFragment extends Fragment {
 
         Button replyButton = view.findViewById(R.id.replyButton);
         Button forwardButton = view.findViewById(R.id.forwardButton);
+        ImageView bookmarkIcon = view.findViewById(R.id.bookmarkIcon);
 
+        // ** כאן אנחנו מאתחלים את labelsMap מתוך הבאנדל **
+        if (getArguments() != null) {
+            labelsMap = (Map<String, List<String>>) getArguments().getSerializable("labelsMap");
+        }
+
+        String mailId = getArguments() != null ? getArguments().getString("mailId", null) : null;
+        bookmarkIcon.setOnClickListener(v -> {
+            if (mailId != null) {
+                LabelsDialogFragment dialog = LabelsDialogFragment.newInstance(mailId, labelsMap);
+                dialog.show(getParentFragmentManager(), "labelsDialog");
+            } else {
+                Toast.makeText(requireContext(), "Mail ID not available", Toast.LENGTH_SHORT).show();
+            }
+        });
 
         replyButton.setOnClickListener(v -> {
             Bundle bundle = buildBundle("reply");
@@ -69,7 +90,6 @@ public class EmailDetailFragment extends Fragment {
             Bundle bundle = buildBundle("forward");
             Navigation.findNavController(requireView()).navigate(R.id.action_emailDetail_to_compose, bundle);
         });
-
 
         if (getArguments() != null) {
             subject.setText(getArguments().getString("subject", "No Subject"));
@@ -120,12 +140,11 @@ public class EmailDetailFragment extends Fragment {
         ApiService apiService = ApiClient.getApiService();
         String authHeader = "Bearer " + token;
 
-        apiService.getUser(authHeader, senderId).enqueue(new Callback<User>() {
+        apiService.getUser(authHeader, senderId).enqueue(new Callback<>() {
             @Override
             public void onResponse(Call<User> call, Response<User> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     User user = response.body();
-
 
                     senderName.setText(user.getFirstName() + " " + user.getLastName());
                     senderEmail.setText(user.getEmail());
@@ -134,7 +153,6 @@ public class EmailDetailFragment extends Fragment {
                         senderInitialText.setVisibility(View.GONE);
                         senderProfilePic.setVisibility(View.VISIBLE);
 
-                        // בונים URL מלא לטעינת התמונה
                         String fullImageUrl = BASE_URL + user.getProfilePicUrl();
 
                         Glide.with(requireContext())
@@ -144,7 +162,6 @@ public class EmailDetailFragment extends Fragment {
                                 .circleCrop()
                                 .into(senderProfilePic);
                     } else {
-                        // אין תמונה - מציגים את האות הראשונה
                         senderProfilePic.setVisibility(View.GONE);
                         senderInitialText.setVisibility(View.VISIBLE);
 

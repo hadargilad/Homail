@@ -45,6 +45,7 @@
             android:id="@+id/action_inbox_to_emailDetail"
             app:destination="@id/emailDetailFragment" />
 
+
         <action
             android:id="@+id/action_inbox_to_composeDraft"
             app:destination="@id/composeDraftFragment" />
@@ -81,6 +82,11 @@
         android:name="com.example.myapplication.ui.inbox.EmailDetailFragment"
         android:label="Email Details"
         tools:layout="@layout/fragment_email_detail">
+
+        <argument
+            android:name="mailId"
+            app:argType="string"
+            android:defaultValue="" />
 
         <action
             android:id="@+id/action_emailDetail_to_compose"
