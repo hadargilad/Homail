@@ -118,54 +118,57 @@ exports.sendDraft = async (req, res) => {
   const userId = req.user.id;
   const id = req.params.id;
 
-  console.log("📨 sendDraft called");
-  console.log("🔍 req.params.id =", id);
-  console.log("🔍 req.user.id =", userId);
-
   const message = await getMessageById(id);
-  console.log("📬 message =", message);
+  if (!message) {
+    return res.status(404).json({ error: 'Draft not found (no message)' });
+  }
+
+  if (message.sender?.toString() !== userId.toString()) {
+    return res.status(404).json({ error: 'Draft not found (wrong sender)' });
+  }
 
   const draftLabelId = await getLabelIdByNameForUser(userId, 'Drafts');
   const sentLabelId = await getLabelIdByNameForUser(userId, 'Sent');
   const inboxLabelId = await getLabelIdByNameForUser(userId, 'Inbox');
   const spamLabelId = await getLabelIdByNameForUser(userId, 'Spam');
 
-  if (!message) return res.status(404).json({ error: 'Draft not found (no message)' });
-  if (message.sender?.toString() !== userId.toString()) return res.status(404).json({ error: 'Draft not found (wrong sender)' });
+  const userLabels = message.labels?.[userId] || [];
 
-  const userLabels = message.labels.get(userId.toString());
-  if (!userLabels) return res.status(404).json({ error: 'Draft not found (no labels for user)' });
-
-  const labelList = userLabels.map(l => l.toString());
-  const draftLabelStr = draftLabelId?.toString();
-  if (!labelList.includes(draftLabelStr)) return res.status(404).json({ error: 'Draft not found (not marked as draft)' });
+  // ודא שהטיוטה באמת מסומנת כטיוטה
+  if (!userLabels.map(String).includes(draftLabelId.toString())) {
+    return res.status(404).json({ error: 'Draft not found (not marked as draft)' });
+  }
 
   const subject = message.subject || '';
   const body = message.body || '';
   const isClean = await checkUrlInBlacklistInText(subject + ' ' + body);
 
-  // שליחת הטיוטה: הסרת Draft והוספת Sent
-  const updatedUserLabels = userLabels.filter(l => l.toString() !== draftLabelStr);
-  if (!updatedUserLabels.some(l => l.toString() === sentLabelId.toString())) {
-    updatedUserLabels.push(sentLabelId);
+  // הסרת טיוטה, הוספת שליחה
+  message.labels[userId] = userLabels
+    .filter(id => id.toString() !== draftLabelId.toString());
+
+  if (!message.labels[userId].some(id => id.toString() === sentLabelId.toString())) {
+    message.labels[userId].push(sentLabelId);
   }
-  message.labels.set(userId.toString(), updatedUserLabels);
 
-  // הוספת Inbox או Spam לכל נמען
+  // הוספת Inbox או Spam לנמענים
   for (const rid of message.recipients) {
+    const ridStr = rid.toString();
     const labelToAdd = isClean ? inboxLabelId : spamLabelId;
-    const recipientLabels = message.labels.get(rid.toString()) || [];
 
-    if (!recipientLabels.some(l => l.toString() === labelToAdd.toString())) {
-      recipientLabels.push(labelToAdd);
-      message.labels.set(rid.toString(), recipientLabels);
+    if (!message.labels[ridStr]) {
+      message.labels[ridStr] = [];
+    }
+
+    if (!message.labels[ridStr].some(id => id.toString() === labelToAdd.toString())) {
+      message.labels[ridStr].push(labelToAdd);
     }
   }
 
-  // שמירת העדכונים
   await editMessage(message._id, { labels: message.labels });
 
   return res.status(204).end();
 };
+
 
 

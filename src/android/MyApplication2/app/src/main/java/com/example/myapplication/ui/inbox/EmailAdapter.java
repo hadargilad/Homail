@@ -158,6 +158,11 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
                 listener.onEditDraftClick(email);
             }
         });
+        editDraftText.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onEditDraftClick(email);
+            }
+        });
 
     }
 

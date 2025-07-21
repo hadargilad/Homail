@@ -22,6 +22,7 @@ import com.example.myapplication.api.ApiClient;
 import com.example.myapplication.api.ApiService;
 import com.example.myapplication.models.Email;
 import com.example.myapplication.models.LabelUtils;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -113,11 +114,19 @@ public class ComposeDraftFragment extends Fragment {
             @Override
             public void onResponse(Call<Void> call, Response<Void> response) {
                 if (response.isSuccessful()) {
-                    Toast.makeText(getContext(), saveAsDraft ? "Draft updated" : "Email sent!", Toast.LENGTH_LONG).show();
-                    if (getActivity() != null) {
-                        getActivity().getSupportFragmentManager().popBackStack();
-                    }
-                } else {
+                    String title = saveAsDraft ? "Draft Saved" : "Sent";
+                    String message = saveAsDraft ? "Your draft has been saved." : "Your email was sent successfully.";
+
+                    new MaterialAlertDialogBuilder(requireContext())
+                            .setTitle(title)
+                            .setMessage(message)
+                            .setPositiveButton("OK", (dialog, which) -> {
+                                dialog.dismiss();
+                                requireActivity().getSupportFragmentManager().popBackStack();
+                            })
+                            .show();
+                }
+                else {
                     String errorMsg = "Update failed: " + response.code();
                     try {
                         if (response.errorBody() != null) {
