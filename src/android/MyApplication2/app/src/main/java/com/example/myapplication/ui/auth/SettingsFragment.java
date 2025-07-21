@@ -10,14 +10,17 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.*;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
 import com.example.myapplication.R;
@@ -51,6 +54,8 @@ public class SettingsFragment extends Fragment {
     private Uri selectedImageUri = null;
     private ActivityResultLauncher<String> pickImageLauncher;
 
+    private TextView greetingText;
+
     private static final Pattern PASSWORD_PATTERN =
             Pattern.compile("(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{8,}");
 
@@ -62,6 +67,7 @@ public class SettingsFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_settings, container, false);
 
         // bind views
+        greetingText           = view.findViewById(R.id.greetingText);
         profileImageView       = view.findViewById(R.id.profileImageView);
         profileInitialText     = view.findViewById(R.id.profileInitialText);
         firstNameInput         = view.findViewById(R.id.firstNameInput);
@@ -73,6 +79,9 @@ public class SettingsFragment extends Fragment {
         cancelBtn              = view.findViewById(R.id.cancelBtn);
         selectProfilePicButton = view.findViewById(R.id.selectProfilePicButton);
         themeSwitch            = view.findViewById(R.id.themeSwitch);
+
+        // set default greeting
+        greetingText.setText("Hi!");
 
         // theme toggle
         SharedPreferences themeprefs = requireContext()
@@ -184,10 +193,15 @@ public class SettingsFragment extends Fragment {
                     public void onResponse(Call<User> call, Response<User> resp) {
                         if (resp.isSuccessful() && resp.body() != null) {
                             User user = resp.body();
+                            // set greeting with actual first name
+                            if (user.getFirstName() != null) {
+                                greetingText.setText("Hi, " + user.getFirstName() + "!");
+                            }
                             if (user.getFirstName() != null)
                                 firstNameInput.setText(user.getFirstName());
                             if (user.getLastName() != null)
                                 lastNameInput.setText(user.getLastName());
+
 
                             if (user.getProfilePicUrl() != null && !user.getProfilePicUrl().isEmpty()) {
                                 profileInitialText.setVisibility(View.GONE);

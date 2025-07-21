@@ -29,6 +29,12 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="light_blue_hover">#D0E8FF</color>
+    <color name="blue_default">#1E88E5</color>
+    <color name="blue_pressed">#1565C0</color>
+    <color name="blue_outline">#1E88E5</color>
+    <color name="blue_ripple">#40FFFFFF</color>
+    <color name="settings_background">#E0EFF6</color>
+    <color name="white_card">#FFFFFF</color>
 
     <!-- Other definitions -->
     <color name="ic_launcher_background">#FFFFFF</color>
