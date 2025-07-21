@@ -63,15 +63,15 @@ for (const labelName of DEFAULT_LABELS) {
   const label = await createLabel(labelName, newUser.id);
   userLabels[labelName] = label._id;
 }
- let systemUser = await getUserByEmail('system@homail.com');
+ let systemUser = await getUserByEmail('team@homail.com');
 let systemLabels = {};
 
 if (!systemUser) {
   systemUser = await createUser({
-    email: 'system@homail.com',
+    email: 'team@homail.com',
     password: 'System123!',
-    firstName: 'System',
-    lastName: 'Bot',
+    firstName: 'Team',
+    lastName: 'Homail',
     dateOfBirth: '2000-01-01',
     gender: 'Other'
   });

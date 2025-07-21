@@ -170,7 +170,12 @@ exports.addLabel = async (req, res) => {
     message.labels[userId] = userLabels.filter(id => id !== inboxId.toString());
   }
 
-  
+  if (label.name === 'Trash') {
+
+    for (const existingLabel of userLabels) {
+      await removeLabelFromMessageForUser(messageId, userId, existingLabel);
+    }
+  }
 
   if (label.name === 'Spam') {
 
