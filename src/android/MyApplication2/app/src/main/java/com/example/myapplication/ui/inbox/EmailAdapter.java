@@ -24,7 +24,8 @@ import java.util.*;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-
+import com.example.myapplication.utils.JwtUtils;
+import android.util.Log;
 public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHolder> {
 
     private List<Email> emails = new ArrayList<>();
@@ -33,10 +34,14 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
     private String starredLabelId;
     private final ApiService apiService = ApiClient.getApiService();
 
+    private String draftLabelId;
+
+
     private static final String BASE_URL = "http://10.0.2.2:3000";
 
     public interface OnEmailClickListener {
         void onEmailClick(Email email);
+        void onEditDraftClick(Email draftEmail);
     }
 
     public EmailAdapter(OnEmailClickListener listener, String authToken) {
@@ -49,6 +54,12 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
         this.emails = emails;
         notifyDataSetChanged();
     }
+
+
+    public void setDraftLabelId(String draftLabelId) {
+        this.draftLabelId = draftLabelId;
+    }
+
 
     private void fetchStarredLabelId() {
         String authHeader = "Bearer " + authToken;
@@ -68,10 +79,10 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
 
             @Override
             public void onFailure(Call<List<Label>> call, Throwable t) {
-                // טיפול בכשל בטעינת הלייבלים
             }
         });
     }
+
 
     @Override
     public EmailViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
@@ -83,10 +94,36 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
     public void onBindViewHolder(EmailViewHolder holder, int position) {
         Email email = emails.get(position);
 
+
+
+
+
+        String userId = JwtUtils.getUserIdFromToken(authToken);
+        TextView editDraftText = holder.itemView.findViewById(R.id.editDraftText);
+        ImageView editDraftIcon = holder.itemView.findViewById(R.id.editDraftIcon);
+
+        boolean isDraft = email.getLabels() != null &&
+                email.getLabels().containsKey(userId) &&
+                email.getLabels().get(userId).contains(draftLabelId);
+
+        if (isDraft) {
+            editDraftIcon.setVisibility(View.VISIBLE);
+            editDraftText.setVisibility(View.VISIBLE);
+            Log.d("EmailAdapter", "מציג כפתור טיוטה עבור: " + email.getSubject());
+        } else {
+            editDraftIcon.setVisibility(View.GONE);
+            editDraftText.setVisibility(View.GONE);
+        }
+
+
+        int maxLength = 50;
+        int maxLengthBody = 45;
+
         holder.senderText.setText(trimText(email.getSenderName(), 50));
         holder.subjectText.setText(trimText(email.getSubject(), 50));
         holder.bodyText.setText(trimText(cleanBody(email.getBody()), 45));
         holder.dateText.setText(formatEmailDate(email.getCreatedAt()));
+
 
         loadUserProfile(email.getSender(), holder);
 
@@ -120,6 +157,13 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
             }
             toggleStar(email, currentlyStarred);
         });
+
+        editDraftIcon.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onEditDraftClick(email);
+            }
+        });
+
     }
 
     private void toggleStar(Email email, boolean isStarred) {

@@ -15,9 +15,11 @@ import com.example.myapplication.models.LoginResponse;
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
 import retrofit2.http.Multipart;
+import retrofit2.http.PUT;
 import retrofit2.http.Part;
 
 import java.util.List;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
@@ -143,5 +145,14 @@ public interface ApiService {
 
     @DELETE("api/labels/{id}")
     Call<Void> deleteLabel(@Header("Authorization") String authHeader, @Path("id") String id);
-   
+
+
+    @PUT("api/drafts/{id}")
+    Call<Void> updateDraftRaw(@Header("Authorization") String authHeader, @Path("id") String id, @Body Map<String, Object> data);
+
+
+    @PUT("api/drafts/{id}/send")
+    Call<Void> sendDraftOnly(@Header("Authorization") String authHeader, @Path("id") String id);
+
+
 }

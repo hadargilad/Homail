@@ -4,6 +4,8 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import com.google.gson.annotations.SerializedName;
 
+import java.util.List;
+
 /**
  * Data model representing an email label, mapping MongoDB's `_id` field.
  */
@@ -115,4 +117,15 @@ public class Label {
                 ", unreadCount=" + unreadCount +
                 '}';
     }
+
+    public static String getLabelIdByNameForUser(List<Label> labels, String name) {
+        if (labels == null || name == null) return null;
+        for (Label label : labels) {
+            if (name.equalsIgnoreCase(label.getName())) {
+                return label.getId();
+            }
+        }
+        return null;
+    }
+
 }
