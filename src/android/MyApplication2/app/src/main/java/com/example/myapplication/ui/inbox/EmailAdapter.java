@@ -5,11 +5,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Random;
-import java.util.Locale;
-import java.util.Calendar;
 
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -18,10 +13,13 @@ import com.example.myapplication.R;
 import com.example.myapplication.api.ApiClient;
 import com.example.myapplication.api.ApiService;
 import com.example.myapplication.models.Email;
+import com.example.myapplication.models.Label;
+import com.example.myapplication.models.LabelRequest;
 import com.example.myapplication.models.User;
+import com.example.myapplication.utils.JwtUtils;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -32,6 +30,8 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
     private List<Email> emails = new ArrayList<>();
     private OnEmailClickListener listener;
     private String authToken;
+    private String starredLabelId;
+    private final ApiService apiService = ApiClient.getApiService();
 
     private static final String BASE_URL = "http://10.0.2.2:3000";
 
@@ -42,11 +42,35 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
     public EmailAdapter(OnEmailClickListener listener, String authToken) {
         this.listener = listener;
         this.authToken = authToken;
+        fetchStarredLabelId();
     }
 
     public void setEmails(List<Email> emails) {
         this.emails = emails;
         notifyDataSetChanged();
+    }
+
+    private void fetchStarredLabelId() {
+        String authHeader = "Bearer " + authToken;
+        apiService.getAllLabels(authHeader).enqueue(new Callback<List<Label>>() {
+            @Override
+            public void onResponse(Call<List<Label>> call, Response<List<Label>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    for (Label label : response.body()) {
+                        if ("starred".equalsIgnoreCase(label.getName())) {
+                            starredLabelId = label.getId();
+                            break;
+                        }
+                    }
+                    notifyDataSetChanged();  // רענון אחרי קבלת starredLabelId
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<Label>> call, Throwable t) {
+                // טיפול בכשל בטעינת הלייבלים
+            }
+        });
     }
 
     @Override
@@ -59,43 +83,106 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
     public void onBindViewHolder(EmailViewHolder holder, int position) {
         Email email = emails.get(position);
 
-        int maxLength = 50;
-        int maxLengthBody = 45;
+        holder.senderText.setText(trimText(email.getSenderName(), 50));
+        holder.subjectText.setText(trimText(email.getSubject(), 50));
+        holder.bodyText.setText(trimText(cleanBody(email.getBody()), 45));
+        holder.dateText.setText(formatEmailDate(email.getCreatedAt()));
 
-        String senderName = email.getSenderName();
-        if (senderName != null && senderName.length() > maxLength) {
-            senderName = senderName.substring(0, maxLength) + "...";
-        }
-        holder.senderText.setText(senderName);
-
-        String subject = email.getSubject();
-        if (subject != null && subject.length() > maxLength) {
-            subject = subject.substring(0, maxLength) + "...";
-        }
-        holder.subjectText.setText(subject);
-
-        String body = email.getBody();
-
-        if (body != null) {
-            body = body.replace("\r\n", " ").replace("\n", " "); // קודם מסירים ירידות שורה
-            if (body.length() > maxLengthBody) {
-                body = body.substring(0, maxLengthBody) + "...";
-            }
-        }
-        holder.bodyText.setText(body);
-
-        // תאריך בפורמט הרצוי
-        String formattedDate = formatEmailDate(email.getCreatedAt());
-        holder.dateText.setText(formattedDate);
-
-        // טען פרטי משתמש עם תמונת פרופיל לפי senderId (כאן שולחים את ה-id)
         loadUserProfile(email.getSender(), holder);
 
         holder.itemView.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onEmailClick(email);
-            }
+            if (listener != null) listener.onEmailClick(email);
         });
+
+        // בדיקת כוכב בזמן אמת מתוך המפה וה-userId
+        String userId = JwtUtils.getUserIdFromToken(authToken);
+        boolean isStarred = false;
+        Map<String, List<String>> labelsMap = email.getLabels();
+        if (labelsMap != null && userId != null && starredLabelId != null) {
+            List<String> userLabels = labelsMap.get(userId);
+            if (userLabels != null) {
+                isStarred = userLabels.contains(starredLabelId);
+            }
+        }
+
+        holder.starIcon.setImageResource(isStarred ?
+                R.drawable.star_filled_yellow : R.drawable.baseline_star_outline_24);
+
+        holder.starIcon.setOnClickListener(v -> {
+            // בעת לחיצה, בודקים שוב את המצב המעודכן ומבצעים toggle
+            String uid = JwtUtils.getUserIdFromToken(authToken);
+            boolean currentlyStarred = false;
+            if (email.getLabels() != null && uid != null && starredLabelId != null) {
+                List<String> labelsForUser = email.getLabels().get(uid);
+                if (labelsForUser != null) {
+                    currentlyStarred = labelsForUser.contains(starredLabelId);
+                }
+            }
+            toggleStar(email, currentlyStarred);
+        });
+    }
+
+    private void toggleStar(Email email, boolean isStarred) {
+        String authHeader = "Bearer " + authToken;
+        String emailId = email.getId();
+        if (starredLabelId == null || emailId == null) return;
+
+        if (authToken == null) return;
+        String userId = JwtUtils.getUserIdFromToken(authToken);
+        if (userId == null) return;
+
+        if (isStarred) {
+            LabelRequest starRequest = new LabelRequest(starredLabelId);
+            apiService.removeLabelFromMail(authHeader, emailId, starRequest)
+                    .enqueue(new Callback<Void>() {
+                        @Override
+                        public void onResponse(Call<Void> call, Response<Void> response) {
+                            if (response.isSuccessful()) {
+                                Map<String, List<String>> labelsMap = email.getLabels();
+                                if (labelsMap != null) {
+                                    List<String> userLabels = labelsMap.get(userId);
+                                    if (userLabels != null) {
+                                        userLabels.remove(starredLabelId);
+                                        if (userLabels.isEmpty()) {
+                                            labelsMap.remove(userId);
+                                        } else {
+                                            labelsMap.put(userId, userLabels);
+                                        }
+                                    }
+                                }
+                                notifyDataSetChanged();
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(Call<Void> call, Throwable t) {}
+                    });
+        } else {
+            LabelRequest starRequest = new LabelRequest(starredLabelId);
+            apiService.addLabelToMail(authHeader, emailId, starRequest)
+                    .enqueue(new Callback<Void>() {
+                        @Override
+                        public void onResponse(Call<Void> call, Response<Void> response) {
+                            if (response.isSuccessful()) {
+                                Map<String, List<String>> labelsMap = email.getLabels();
+                                if (labelsMap != null) {
+                                    List<String> userLabels = labelsMap.get(userId);
+                                    if (userLabels == null) {
+                                        userLabels = new ArrayList<>();
+                                    }
+                                    if (!userLabels.contains(starredLabelId)) {
+                                        userLabels.add(starredLabelId);
+                                    }
+                                    labelsMap.put(userId, userLabels);
+                                }
+                                notifyDataSetChanged();
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(Call<Void> call, Throwable t) {}
+                    });
+        }
     }
 
     @Override
@@ -103,61 +190,42 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
         return emails.size();
     }
 
+    private String cleanBody(String body) {
+        return (body == null) ? "" : body.replace("\r\n", " ").replace("\n", " ");
+    }
+
+    private String trimText(String text, int max) {
+        return (text != null && text.length() > max) ? text.substring(0, max) + "..." : text;
+    }
+
     private String formatEmailDate(Date date) {
         if (date == null) return "";
-
         Calendar emailCal = Calendar.getInstance();
         emailCal.setTime(date);
-
         Calendar now = Calendar.getInstance();
 
         boolean sameDay = emailCal.get(Calendar.YEAR) == now.get(Calendar.YEAR)
                 && emailCal.get(Calendar.DAY_OF_YEAR) == now.get(Calendar.DAY_OF_YEAR);
 
-        if (sameDay) {
-            // רק שעה לדוגמה: 14:35
-            SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
-            return timeFormat.format(date);
-        } else {
-            // תאריך קצר: 13 jun, 5 jul
-            SimpleDateFormat dateFormat = new SimpleDateFormat("d MMM", Locale.getDefault());
-            return dateFormat.format(date);
-        }
-    }
+        SimpleDateFormat sdf = sameDay ?
+                new SimpleDateFormat("HH:mm", Locale.getDefault()) :
+                new SimpleDateFormat("d MMM", Locale.getDefault());
 
-    static class EmailViewHolder extends RecyclerView.ViewHolder {
-        TextView senderText, subjectText, bodyText, senderInitialText, dateText;
-        ImageView senderProfileImage;
-
-        EmailViewHolder(View itemView) {
-            super(itemView);
-            senderText = itemView.findViewById(R.id.senderText);
-            subjectText = itemView.findViewById(R.id.subjectText);
-            bodyText = itemView.findViewById(R.id.bodyText);
-            senderInitialText = itemView.findViewById(R.id.senderInitialText);
-            senderProfileImage = itemView.findViewById(R.id.senderProfileImage);
-            dateText = itemView.findViewById(R.id.dateText); // הוספת ה־dateText
-        }
+        return sdf.format(date);
     }
 
     private void loadUserProfile(String userId, EmailViewHolder holder) {
-        ApiService apiService = ApiClient.getApiService();
         String authHeader = "Bearer " + authToken;
-
         apiService.getUser(authHeader, userId).enqueue(new Callback<User>() {
             @Override
             public void onResponse(Call<User> call, Response<User> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     User user = response.body();
-
                     if (user.getProfilePicUrl() != null && !user.getProfilePicUrl().isEmpty()) {
                         holder.senderInitialText.setVisibility(View.GONE);
                         holder.senderProfileImage.setVisibility(View.VISIBLE);
-
-                        String fullImageUrl = BASE_URL + user.getProfilePicUrl();
-
                         Glide.with(holder.senderProfileImage.getContext())
-                                .load(fullImageUrl)
+                                .load(BASE_URL + user.getProfilePicUrl())
                                 .placeholder(R.drawable.circle_background)
                                 .error(R.drawable.circle_background)
                                 .circleCrop()
@@ -184,25 +252,31 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
         char initialChar = '?';
         if (user != null && user.getFirstName() != null && !user.getFirstName().isEmpty()) {
             initialChar = Character.toUpperCase(user.getFirstName().charAt(0));
-            holder.senderInitialText.setText(String.valueOf(initialChar));
-        } else {
-            holder.senderInitialText.setText("?");
         }
+        holder.senderInitialText.setText(String.valueOf(initialChar));
 
-        int backgroundRes;
-        if (initialChar >= 'A' && initialChar <= 'F') {
-            backgroundRes = R.drawable.circle_blue_bg;
-        } else if (initialChar >= 'G' && initialChar <= 'L') {
-            backgroundRes = R.drawable.circle_red_bg;
-        } else if (initialChar >= 'M' && initialChar <= 'R') {
-            backgroundRes = R.drawable.circle_green_bg;
-        } else if (initialChar >= 'S' && initialChar <= 'Z') {
-            backgroundRes = R.drawable.circle_gray_bg;
-        } else {
-            // תו מיוחד או משהו לא מזוהה – ברירת מחדל
-            backgroundRes = R.drawable.circle_gray_bg;
-        }
+        int backgroundRes = R.drawable.circle_gray_bg;
+        if (initialChar >= 'A' && initialChar <= 'F') backgroundRes = R.drawable.circle_blue_bg;
+        else if (initialChar >= 'G' && initialChar <= 'L') backgroundRes = R.drawable.circle_red_bg;
+        else if (initialChar >= 'M' && initialChar <= 'R') backgroundRes = R.drawable.circle_green_bg;
+        else if (initialChar >= 'S' && initialChar <= 'Z') backgroundRes = R.drawable.circle_gray_bg;
 
         holder.senderInitialText.setBackgroundResource(backgroundRes);
+    }
+
+    static class EmailViewHolder extends RecyclerView.ViewHolder {
+        TextView senderText, subjectText, bodyText, senderInitialText, dateText;
+        ImageView senderProfileImage, starIcon;
+
+        EmailViewHolder(View itemView) {
+            super(itemView);
+            senderText = itemView.findViewById(R.id.senderText);
+            subjectText = itemView.findViewById(R.id.subjectText);
+            bodyText = itemView.findViewById(R.id.bodyText);
+            senderInitialText = itemView.findViewById(R.id.senderInitialText);
+            senderProfileImage = itemView.findViewById(R.id.senderProfileImage);
+            dateText = itemView.findViewById(R.id.dateText);
+            starIcon = itemView.findViewById(R.id.starIcon);
+        }
     }
 }
