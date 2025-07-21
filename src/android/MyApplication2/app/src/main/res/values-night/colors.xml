@@ -23,6 +23,7 @@
     <color name="black">#FFFFFFFF</color>
     <color name="white">#FF000000</color>
 
+    <color name="colorOutline">#33FFFFFF</color>
 
     <color name="badgeColorLight">#FF5A5F</color>
     <color name="badgeColorDark">#FF5A5F</color>

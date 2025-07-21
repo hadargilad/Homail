@@ -27,6 +27,11 @@
     <string name="save">Save</string>
     <string name="rename_failed">Rename failed</string>
     <string name="network_error">Network error</string>
+    <string name="alert_icon">Alert icon</string>
+
+    <!-- Title and message for the alert -->
+    <string name="alert_title_oops">Oops!</string>
+    <string name="alert_message_default">You can’t do that.</string>
 
     <!-- For the delete confirmation title. Use a string format. -->
     <string name="delete_label">Delete “%1$s”?</string>
