@@ -97,7 +97,6 @@ public class ComposeFragment extends Fragment {
 
         // basic empty check
         if (recipients.isEmpty() || subject.isEmpty() || body.isEmpty()) {
-            statusTextView.setText("All fields are required");
             showErrorDialog("Missing Fields", "Please fill in recipients, subject, and body.");
             return;
         }
