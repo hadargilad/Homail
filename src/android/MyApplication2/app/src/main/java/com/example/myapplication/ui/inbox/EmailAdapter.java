@@ -94,10 +94,6 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
     public void onBindViewHolder(EmailViewHolder holder, int position) {
         Email email = emails.get(position);
 
-
-
-
-
         String userId = JwtUtils.getUserIdFromToken(authToken);
         TextView editDraftText = holder.itemView.findViewById(R.id.editDraftText);
         ImageView editDraftIcon = holder.itemView.findViewById(R.id.editDraftIcon);
@@ -132,7 +128,6 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
         });
 
         // בדיקת כוכב בזמן אמת מתוך המפה וה-userId
-        String userId = JwtUtils.getUserIdFromToken(authToken);
         boolean isStarred = false;
         Map<String, List<String>> labelsMap = email.getLabels();
         if (labelsMap != null && userId != null && starredLabelId != null) {
