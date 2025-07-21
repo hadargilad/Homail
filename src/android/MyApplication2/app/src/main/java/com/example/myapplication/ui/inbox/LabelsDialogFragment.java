@@ -100,7 +100,7 @@ public class LabelsDialogFragment extends DialogFragment {
 
                     for (Label label : response.body()) {
                         String name = label.getName().toLowerCase();
-                        if (!name.equals("spam") && !name.equals("trash") && !name.equals("sent")) {
+                        if (!name.equals("sent")) {
                             labels.add(label);
                         }
                     }

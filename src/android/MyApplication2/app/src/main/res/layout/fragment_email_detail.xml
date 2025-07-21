@@ -1,14 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:cardView="http://schemas.android.com/apk/res-auto"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/tools"
     android:background="?attr/colorSurface">
+
+    <!-- Top Action Bar -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:background="?attr/colorSurface"
+        android:elevation="4dp">
+
+        <!-- Back Button -->
+        <ImageView
+            android:id="@+id/backButton"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:contentDescription="@string/back_button"
+            android:src="@drawable/ic_arrow_back"
+            android:padding="4dp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Trash Icon -->
+        <ImageView
+            android:id="@+id/trashIcon"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="delete_email"
+            android:src="@drawable/ic_delete" />
+
+        <!-- Spam Icon -->
+        <ImageView
+            android:id="@+id/spamIcon"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:contentDescription="mark_as_spam"
+            android:src="@drawable/ic_report" />
+
+        <!-- Bookmark Icon -->
+        <ImageView
+            android:id="@+id/bookmarkIcon"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="12dp"
+            android:contentDescription="@string/bookmark_icon"
+            android:src="@drawable/outline_bookmark_24" />
+
+    </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginTop="56dp"
         android:clipToPadding="false"
         android:padding="16dp"
         android:paddingBottom="80dp">
@@ -73,13 +128,6 @@
                         android:textColor="?attr/colorOnSurface" />
                 </LinearLayout>
 
-                <ImageView
-                    android:id="@+id/bookmarkIcon"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:layout_marginStart="12dp"
-                    android:contentDescription="@string/bookmark_icon"
-                    android:src="@drawable/outline_bookmark_24" />
             </LinearLayout>
 
             <LinearLayout
