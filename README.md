@@ -2,7 +2,7 @@
 
 
 
-<img src="assets/HOMAIL_logo.png" alt="Homail Logo" width="200"/>
+<img src="src/reactclient/public/HOMAIL_logo.png" alt="Homail Logo" width="50"/>
 
 # 📬 Welcome to the Homail
 
