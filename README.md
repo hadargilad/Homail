@@ -10,11 +10,11 @@ Welcome to the Homail project – a Gmail-inspired system created for the Advanc
 
 ## 📚 Table of Contents
 
-- 🚀 [Getting Started](Getting-Started.md) – Setup and installation guide  
-- 🏗️ [Architecture](Architecture.md) – System design and structure   
-- 📡 [API Documentation](API.md) – Backend endpoints and usage 
-- 🌐 [React Web Client](Web.md) – Explore available features  
-- 📱 [Android App](Android-App.md) – Native Android implementation  
+- 🚀 [Getting Started](wiki/Getting-Started.md) – Setup and installation guide  
+- 🏗️ [Architecture](wiki/Architecture.md) – System design and structure   
+- 📡 [API Documentation](wiki/API.md) – Backend endpoints and usage 
+- 🌐 [React Web Client](wiki/Web.md) – Explore available features  
+- 📱 [Android App](wiki/Android-App.md) – Native Android implementation  
 
 ---
 
