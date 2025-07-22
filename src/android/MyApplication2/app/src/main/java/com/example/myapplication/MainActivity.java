@@ -2,12 +2,17 @@ package com.example.myapplication;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
@@ -29,6 +34,15 @@ import com.example.myapplication.viewmodels.LabelViewModel;
 import com.example.myapplication.viewmodels.LabelViewModelFactory;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.navigation.NavigationView;
+
+import android.graphics.Color;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.core.content.ContextCompat;
+
+import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.shape.MaterialShapeDrawable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -224,10 +238,34 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showErrorDialog(String title, String message) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(title)
-                .setMessage(message)
-                .setPositiveButton("OK", (d, w) -> d.dismiss())
-                .show();
+        View view = LayoutInflater.from(this)
+                .inflate(R.layout.dialog_custom_alert, null, false);
+
+        ((TextView) view.findViewById(R.id.tvAlertTitle)).setText(title);
+        ((TextView) view.findViewById(R.id.tvAlertMessage)).setText(message);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setView(view)
+                .create();
+
+        // if you kept an OK button inside the layout:
+        View ok = view.findViewById(R.id.btnAlertOk);
+        if (ok != null) ok.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                dialog.getWindow().setLayout(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                dialog.getWindow().setGravity(Gravity.CENTER);
+            }
+        });
+
+        dialog.show();
     }
+
+
+
 }

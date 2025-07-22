@@ -21,7 +21,6 @@ public class CustomLabelAdapter extends RecyclerView.Adapter<CustomLabelAdapter.
 
     private List<Label> labels = new ArrayList<>();
 
-    // השתמשנו ב-Set כדי לשפר ביצועים בעת בדיקת קיום
     private final Set<String> existingLabelIds = new HashSet<>();
 
     public interface OnLabelClickListener {

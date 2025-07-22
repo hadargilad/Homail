@@ -14,6 +14,7 @@ import android.util.Log;
 import java.io.Serializable;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -45,6 +46,8 @@ import com.example.myapplication.models.User;
 import com.example.myapplication.utils.JwtUtils;
 import com.example.myapplication.viewmodels.InboxViewModel;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.shape.MaterialShapeDrawable;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
 
@@ -324,4 +327,5 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         NavController navController = Navigation.findNavController(requireView());
         navController.navigate(R.id.action_inbox_to_emailDetail, bundle);
     }
+
 }
