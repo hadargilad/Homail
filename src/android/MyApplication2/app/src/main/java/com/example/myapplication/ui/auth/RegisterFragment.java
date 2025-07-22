@@ -1,8 +1,11 @@
 package com.example.myapplication.ui.auth;
 
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.navigation.fragment.NavHostFragment;
 import android.content.SharedPreferences;
 import android.app.DatePickerDialog;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -25,6 +28,8 @@ import com.example.myapplication.api.ApiService;
 import com.example.myapplication.models.SignupResponse;
 import com.example.myapplication.utils.JwtUtils;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.shape.MaterialShapeDrawable;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -85,7 +90,7 @@ public class RegisterFragment extends Fragment {
                 uri -> {
                     if (uri != null) {
                         selectedImageUri = uri;
-                        showInfoDialog("Profile Picture", "Profile picture selected successfully.");
+                        showSuccessSnack("Profile picture selected successfully.");
                     }
                 }
         );
@@ -213,7 +218,7 @@ public class RegisterFragment extends Fragment {
             @Override
             public void onResponse(Call<SignupResponse> call, Response<SignupResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    showInfoDialog("Success", "Registration successful!");
+                    showSuccessSnack("Registration successful!");
                     String token = response.body().getToken();
                     String userId = JwtUtils.getUserIdFromToken(token);
                     SharedPreferences prefs = requireActivity()
@@ -264,12 +269,47 @@ public class RegisterFragment extends Fragment {
                 .show();
     }
 
-    // Helper for informational pop‑ups
-    private void showInfoDialog(String title, String message) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(title)
-                .setMessage(message)
-                .setPositiveButton("OK", (dialog, which) -> dialog.dismiss())
-                .show();
+
+    private void showSuccessSnack(View anchor, String msg, @Nullable Runnable onDismiss) {
+        Snackbar sb = Snackbar.make(anchor, msg, Snackbar.LENGTH_INDEFINITE);
+        sb.setDuration(2000); // 2s
+
+        // Style (optional)
+        View v = sb.getView();
+        if (v.getBackground() instanceof MaterialShapeDrawable) {
+            MaterialShapeDrawable bg = (MaterialShapeDrawable) v.getBackground();
+            bg.setShapeAppearanceModel(
+                    bg.getShapeAppearanceModel().toBuilder()
+                            .setAllCornerSizes(24f)
+                            .build()
+            );
+            bg.setTint(ContextCompat.getColor(anchor.getContext(), R.color.blue_default));
+        }
+
+        TextView tv = v.findViewById(com.google.android.material.R.id.snackbar_text);
+        tv.setTextColor(Color.WHITE);
+        tv.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+
+        sb.setAnimationMode(Snackbar.ANIMATION_MODE_FADE);
+
+        sb.addCallback(new Snackbar.Callback() {
+            @Override public void onDismissed(Snackbar transientBottomBar, int event) {
+                if (onDismiss != null) onDismiss.run();
+            }
+        });
+
+        sb.show();
+    }
+
+    //no Runnable
+    private void showSuccessSnack(View anchor, String msg) {
+        showSuccessSnack(anchor, msg, null);
+    }
+
+    //auto-anchor to fragment root
+    private void showSuccessSnack(String msg) {
+        // make sure fragment view is non-null
+        View root = getView() != null ? getView() : requireActivity().findViewById(android.R.id.content);
+        showSuccessSnack(root, msg, null);
     }
 }

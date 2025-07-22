@@ -17,13 +17,19 @@
 
     <color name="colorError">#CF6679</color>
     <color name="colorOnError">#000000</color>
-    <color name="background_main">#121212</color>
+
+    <color name="successPopup">#FFFFFF</color>
+
     <color name="settings_background">#121212</color>
     <color name="white_card">#1E1E1E</color>
-
+    <color name="blue_outline">#FFFFFF</color>
     <color name="blue">#5e9df5</color>
     <color name="black">#FFFFFFFF</color>
     <color name="white">#FF000000</color>
+
+    <color name="blue_default">#403D3D</color>
+
+    <color name="cancel_button">#FFFFFF</color>
 
     <color name="colorOutline">#33FFFFFF</color>
 

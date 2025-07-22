@@ -18,7 +18,10 @@
     <color name="labelSideBar">#000000</color>
 
     <color name="colorOutline">#1F000000</color>
-    <color name="background_main">#E7F5FB</color>
+
+    <color name="successPopup">#ABD4F6</color>
+
+
     <!-- Original app colors -->
     <color name="purple_200">#FFBB86FC</color>
     <color name="blue">#5e9df5</color>
@@ -35,6 +38,8 @@
     <color name="blue_ripple">#40FFFFFF</color>
     <color name="settings_background">#E0EFF6</color>
     <color name="white_card">#FFFFFF</color>
+
+    <color name="cancel_button">#1E88E5</color>
 
     <!-- Other definitions -->
     <color name="ic_launcher_background">#FFFFFF</color>
