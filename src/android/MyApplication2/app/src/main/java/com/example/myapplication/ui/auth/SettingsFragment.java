@@ -165,6 +165,10 @@ public class SettingsFragment extends Fragment {
                     .edit()
                     .clear()
                     .apply();
+            SharedPreferences themeprefsmode = requireContext()
+                    .getSharedPreferences("theme_prefs", Context.MODE_PRIVATE);
+            themeprefsmode.edit().putBoolean("dark_mode", false).apply();
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
             Navigation.findNavController(v).navigate(
                     R.id.nav_login,
                     null,

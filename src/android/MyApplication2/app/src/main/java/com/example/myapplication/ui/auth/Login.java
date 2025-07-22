@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
@@ -91,6 +92,14 @@ public class Login extends Fragment {
                         }
 
                         String userId = JwtUtils.getUserIdFromToken(token);
+                        SharedPreferences themePrefs = requireActivity()
+                                .getSharedPreferences("theme_prefs", Context.MODE_PRIVATE);
+                        boolean darkMode = themePrefs.getBoolean("dark_mode", false);
+
+
+                        AppCompatDelegate.setDefaultNightMode(
+                                darkMode ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO
+                        );
                         SharedPreferences prefs = requireActivity()
                                 .getSharedPreferences("auth", Context.MODE_PRIVATE);
                         prefs.edit()
