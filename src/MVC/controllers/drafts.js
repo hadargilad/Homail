@@ -134,24 +134,56 @@ exports.sendDraft = async (req, res) => {
 
   const userLabels = message.labels?.[userId] || [];
 
-  // ודא שהטיוטה באמת מסומנת כטיוטה
   if (!userLabels.map(String).includes(draftLabelId.toString())) {
     return res.status(404).json({ error: 'Draft not found (not marked as draft)' });
   }
 
-  const subject = message.subject || '';
-  const body = message.body || '';
-  const isClean = await checkUrlInBlacklistInText(subject + ' ' + body);
+  
+  const { subject, body, recipients } = req.body || {};
+  let updatedRecipients = message.recipients;
 
-  // הסרת טיוטה, הוספת שליחה
-  message.labels[userId] = userLabels
-    .filter(id => id.toString() !== draftLabelId.toString());
+  if (recipients !== undefined) {
+    const emails = recipients.trim().split(/\s+/);
+    const users = await Promise.all(emails.map(email => getUserByEmail(email)));
 
+    const invalid = users
+      .map((user, i) => ({ user, email: emails[i] }))
+      .filter(({ user }) => !user)
+      .map(({ email }) => email);
+
+    if (invalid.length) {
+      return res.status(400).json({
+        code: 'RECIPIENT_NOT_FOUND',
+        message: `One or more of the recipients don't exist: ${invalid.join(', ')}`
+      });
+    }
+
+    updatedRecipients = users.map(u => u._id);
+  }
+
+  if (subject !== undefined && !subject.trim()) {
+    return res.status(400).json({ error: 'Subject cannot be empty' });
+  }
+
+  const updatedSubject = subject ?? message.subject;
+  const updatedBody = body ?? message.body;
+
+  const isClean = await checkUrlInBlacklistInText(updatedSubject + ' ' + updatedBody);
+  if (!isClean) {
+    return res.status(400).json({ error: 'Message contains blacklisted URL(s)' });
+  }
+
+ 
+  message.subject = updatedSubject;
+  message.body = updatedBody;
+  message.recipients = updatedRecipients;
+
+  message.labels[userId] = userLabels.filter(id => id.toString() !== draftLabelId.toString());
   if (!message.labels[userId].some(id => id.toString() === sentLabelId.toString())) {
     message.labels[userId].push(sentLabelId);
   }
 
-  // הוספת Inbox או Spam לנמענים
+  
   for (const rid of message.recipients) {
     const ridStr = rid.toString();
     const labelToAdd = isClean ? inboxLabelId : spamLabelId;
@@ -165,10 +197,12 @@ exports.sendDraft = async (req, res) => {
     }
   }
 
-  await editMessage(message._id, { labels: message.labels });
+  await editMessage(message._id, {
+    subject: message.subject,
+    body: message.body,
+    recipients: message.recipients,
+    labels: message.labels
+  });
 
   return res.status(204).end();
 };
-
-
-

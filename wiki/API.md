@@ -12,7 +12,6 @@ This document provides an overview of the available API endpoints in the Homail 
 - Response: `{ "token": "..." }`
 
 ### `POST /api/tokens/logout` – Log Out
-- Dummy endpoint to simulate logout (no token invalidation yet).
 
 ---
 

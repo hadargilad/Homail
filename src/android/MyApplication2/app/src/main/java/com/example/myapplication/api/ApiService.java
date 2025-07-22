@@ -151,8 +151,12 @@ public interface ApiService {
     Call<Void> updateDraftRaw(@Header("Authorization") String authHeader, @Path("id") String id, @Body Map<String, Object> data);
 
 
-    @PUT("api/drafts/{id}/send")
-    Call<Void> sendDraftOnly(@Header("Authorization") String authHeader, @Path("id") String id);
+    @PUT("/api/drafts/{id}/send")
+    Call<Void> sendDraft(
+            @Header("Authorization") String token,
+            @Path("id") String draftId,
+            @Body Map<String, Object> requestBody
+    );
 
 
 }

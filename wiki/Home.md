@@ -4,7 +4,7 @@
 
 <img src="assets/HOMAIL_logo.png" alt="Homail Logo" width="200"/>
 
-# 📬 Welcome to the Homail
+# 📬 Welcome to Homail
 
 Welcome to the Homail project – a Gmail-inspired system created for the Advanced Programming Systems course.
 

@@ -58,6 +58,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.widget.ImageView;
 import androidx.appcompat.widget.SearchView;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 
 /**
  * Fragment displaying emails, optionally filtered by label.
@@ -88,7 +89,7 @@ public class InboxFragment extends Fragment implements EmailAdapter.OnEmailClick
         recyclerView                    = root.findViewById(R.id.recyclerView);
         TextView tvLabelTitle           = root.findViewById(R.id.tvLabelTitle);
         TextView emptyView              = root.findViewById(R.id.tv_empty);
-        FloatingActionButton fab        = root.findViewById(R.id.fab);
+        ExtendedFloatingActionButton fab = root.findViewById(R.id.fab);
         btnRefresh                      = root.findViewById(R.id.btnRefresh);
 
 
