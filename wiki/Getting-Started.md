@@ -73,17 +73,9 @@ docker-compose down
 
 ---
 
-## 🎥 Feature Demo Videos
+## 🎥 Environment setup video
 
-You can also find usage examples in the videos below:
 
-- 🧑‍💻 [Sign Up](https://streamable.com/7ele1l)  
-- 🔐 [Log In](https://streamable.com/hn2dvp)  
-- ✉️ [Send an Email](https://streamable.com/kqnwz6)  
-- 🏷️ [Add a Label](https://streamable.com/4yz0el)  
-- 🔍 [Search Emails](https://streamable.com/k3gbv6)  
-- 🌓 [Light/Dark Mode](https://streamable.com/hw5wve)  
-- ⚙️ [Edit Personal Details](https://streamable.com/r20qrm)
 
 ---
 
