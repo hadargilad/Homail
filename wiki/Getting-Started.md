@@ -75,7 +75,7 @@ docker-compose down
 
 ## 🎥 Environment setup video
 
-
+[Setup](https://streamable.com/vvsz30)
 
 ---
 

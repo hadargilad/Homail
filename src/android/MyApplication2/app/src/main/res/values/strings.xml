@@ -40,6 +40,7 @@
     <string name="label_name">label_name</string>
     <string name="remove">remove</string>
     <string name="back_button">back_button</string>
+    <string name="compose">compose</string>
 
 
     <string-array name="gender_options">

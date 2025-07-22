@@ -149,7 +149,7 @@ public class ComposeDraftFragment extends Fragment {
         if (saveAsDraft) {
             apiService.updateDraftRaw("Bearer " + token, draftId, requestData).enqueue(callback);
         } else {
-            apiService.sendDraftOnly("Bearer " + token, draftId).enqueue(callback);
+            apiService.sendDraft("Bearer " + token, draftId, requestData).enqueue(callback);
         }
 
 
