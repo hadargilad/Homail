@@ -3,10 +3,13 @@ package com.example.myapplication.ui.auth;
 import android.content.Context;
 import com.bumptech.glide.Glide;
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,7 +22,9 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
@@ -30,6 +35,8 @@ import com.example.myapplication.models.ProfilePicBase64Request;
 import com.example.myapplication.models.UpdateUserRequest;
 import com.example.myapplication.models.User;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.shape.MaterialShapeDrawable;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 
 import java.io.ByteArrayOutputStream;
@@ -124,7 +131,7 @@ public class SettingsFragment extends Fragment {
                                 .load(uri)
                                 .circleCrop()
                                 .into(profileImageView);
-                        showInfoDialog("Profile Picture", "Profile picture selected");
+                        showSuccessSnack("Profile picture selected");
                     }
                 }
         );
@@ -263,7 +270,7 @@ public class SettingsFragment extends Fragment {
                     public void onResponse(@NonNull Call<ResponseBody> call,
                                            @NonNull Response<ResponseBody> resp) {
                         if (resp.isSuccessful()) {
-                            showInfoDialog("Success", "Settings updated successfully");
+                            showSuccessSnack("Settings updated successfully");
                         } else {
                             showErrorDialog("Update Failed", "Error code: " + resp.code());
                         }
@@ -298,7 +305,7 @@ public class SettingsFragment extends Fragment {
                 public void onResponse(Call<ResponseBody> call,
                                        Response<ResponseBody> resp) {
                     if (resp.isSuccessful()) {
-                        showInfoDialog("Success", "Profile picture updated");
+                        showSuccessSnack("Profile picture updated");
                         onSuccess.run();
                     } else {
                         showErrorDialog("Upload Failed", "Code: " + resp.code());
@@ -316,18 +323,98 @@ public class SettingsFragment extends Fragment {
     }
 
     // DRY modal pop‑ups
-    private void showErrorDialog(String title, String msg) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(title)
-                .setMessage(msg)
-                .setPositiveButton("OK", (d, w) -> d.dismiss())
-                .show();
+    private void showErrorDialog(String title, String message) {
+        Context ctx = requireContext();
+        View view = LayoutInflater.from(ctx)
+                .inflate(R.layout.dialog_custom_alert, null, false);
+
+        ((TextView) view.findViewById(R.id.tvAlertTitle)).setText(title);
+        ((TextView) view.findViewById(R.id.tvAlertMessage)).setText(message);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(ctx)
+                .setView(view)
+                .create();
+
+        View ok = view.findViewById(R.id.btnAlertOk);
+        if (ok != null) ok.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                dialog.getWindow().setLayout(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                dialog.getWindow().setGravity(Gravity.CENTER);
+            }
+        });
+
+        dialog.show();
     }
     private void showInfoDialog(String title, String msg) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(title)
-                .setMessage(msg)
-                .setPositiveButton("OK", (d, w) -> d.dismiss())
-                .show();
+        Context ctx = requireContext();
+        View view = LayoutInflater.from(ctx)
+                .inflate(R.layout.dialog_custom_alert, null, false);
+
+        ((TextView) view.findViewById(R.id.tvAlertTitle)).setText(title);
+        ((TextView) view.findViewById(R.id.tvAlertMessage)).setText(msg);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(ctx)
+                .setView(view)
+                .create();
+
+        View ok = view.findViewById(R.id.btnAlertOk);
+        if (ok != null) ok.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                dialog.getWindow().setLayout(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                dialog.getWindow().setGravity(Gravity.CENTER);
+            }
+        });
+
+        dialog.show();
+    }
+
+    private void showSuccessSnack(View anchor, String msg, @Nullable Runnable onDismiss) {
+        Snackbar sb = Snackbar.make(anchor, msg, Snackbar.LENGTH_INDEFINITE);
+        sb.setDuration(2000); // 2s
+
+        // Style (optional)
+        View v = sb.getView();
+        if (v.getBackground() instanceof MaterialShapeDrawable) {
+            MaterialShapeDrawable bg = (MaterialShapeDrawable) v.getBackground();
+            bg.setShapeAppearanceModel(
+                    bg.getShapeAppearanceModel().toBuilder()
+                            .setAllCornerSizes(24f)
+                            .build()
+            );
+            bg.setTint(ContextCompat.getColor(anchor.getContext(), R.color.blue_default));
+        }
+
+        TextView tv = v.findViewById(com.google.android.material.R.id.snackbar_text);
+        tv.setTextColor(Color.WHITE);
+        tv.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+
+        sb.setAnimationMode(Snackbar.ANIMATION_MODE_FADE);
+
+        sb.addCallback(new Snackbar.Callback() {
+            @Override public void onDismissed(Snackbar transientBottomBar, int event) {
+                if (onDismiss != null) onDismiss.run();
+            }
+        });
+
+        sb.show();
+    }
+
+    //auto-anchor to fragment root
+    private void showSuccessSnack(String msg) {
+        // make sure fragment view is non-null
+        View root = getView() != null ? getView() : requireActivity().findViewById(android.R.id.content);
+        showSuccessSnack(root, msg, null);
     }
 }

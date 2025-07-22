@@ -3,6 +3,7 @@ package com.example.myapplication.ui.inbox;
 import okhttp3.ResponseBody;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.Patterns;
@@ -15,6 +16,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.myapplication.R;
@@ -22,6 +24,8 @@ import com.example.myapplication.api.ApiClient;
 import com.example.myapplication.api.ApiService;
 import com.example.myapplication.models.CreateEmailRequest;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.shape.MaterialShapeDrawable;
+import com.google.android.material.snackbar.Snackbar;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -112,7 +116,6 @@ public class ComposeFragment extends Fragment {
         }
 
         CreateEmailRequest request = new CreateEmailRequest(recipients, subject, body, saveAsDraft);
-        statusTextView.setText("Sending...");
 
         Log.d("ComposeFragment", "JWT Token: " + token);
         Call<ResponseBody> call = apiService.createMessage("Bearer " + token, request);
@@ -124,10 +127,9 @@ public class ComposeFragment extends Fragment {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 if (response.isSuccessful()) {
-                    statusTextView.setText(saveAsDraft ? "Saved as draft" : "Email sent!");
-                    showInfoDialog(
-                            saveAsDraft ? "Draft Saved" : "Sent",
-                            saveAsDraft ? "Your draft has been saved." : "Your email was sent successfully.",
+                    showSuccessSnack(
+                            requireView(),
+                            saveAsDraft ? "Draft has been saved." : "Email was sent successfully.",
                             () -> {
                                 if (getActivity() != null) {
                                     getActivity().getSupportFragmentManager().popBackStack();
@@ -156,6 +158,38 @@ public class ComposeFragment extends Fragment {
                 .setMessage(message)
                 .setPositiveButton("OK", (d, w) -> d.dismiss())
                 .show();
+    }
+
+    //Helper for success message
+    private void showSuccessSnack(View anchor, String msg, @Nullable Runnable onDismiss) {
+        Snackbar sb = Snackbar.make(anchor, msg, Snackbar.LENGTH_INDEFINITE);
+        sb.setDuration(2000); // 2s
+
+        // Style (optional)
+        View v = sb.getView();
+        if (v.getBackground() instanceof MaterialShapeDrawable) {
+            MaterialShapeDrawable bg = (MaterialShapeDrawable) v.getBackground();
+            bg.setShapeAppearanceModel(
+                    bg.getShapeAppearanceModel().toBuilder()
+                            .setAllCornerSizes(24f)
+                            .build()
+            );
+            bg.setTint(ContextCompat.getColor(anchor.getContext(), R.color.blue_default));
+        }
+
+        TextView tv = v.findViewById(com.google.android.material.R.id.snackbar_text);
+        tv.setTextColor(Color.WHITE);
+        tv.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+
+        sb.setAnimationMode(Snackbar.ANIMATION_MODE_FADE);
+
+        sb.addCallback(new Snackbar.Callback() {
+            @Override public void onDismissed(Snackbar transientBottomBar, int event) {
+                if (onDismiss != null) onDismiss.run();
+            }
+        });
+
+        sb.show();
     }
 
     // Helper for info with optional Runnable

@@ -2,19 +2,24 @@ package com.example.myapplication.ui.auth;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import com.example.myapplication.R;
 import com.example.myapplication.api.ApiClient;
@@ -151,10 +156,32 @@ public class Login extends Fragment {
 
     /** Helper to show a modal pop‑up with your custom theme. */
     private void showErrorDialog(String title, String message) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(title)
-                .setMessage(message)
-                .setPositiveButton("OK", (dialog, which) -> dialog.dismiss())
-                .show();
+        Context ctx = requireContext();
+        View view = LayoutInflater.from(ctx)
+                .inflate(R.layout.dialog_custom_alert, null, false);
+
+        ((TextView) view.findViewById(R.id.tvAlertTitle)).setText(title);
+        ((TextView) view.findViewById(R.id.tvAlertMessage)).setText(message);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(ctx)
+                .setView(view)
+                .create();
+
+        View ok = view.findViewById(R.id.btnAlertOk);
+        if (ok != null) ok.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                dialog.getWindow().setLayout(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                dialog.getWindow().setGravity(Gravity.CENTER);
+            }
+        });
+
+        dialog.show();
     }
+
 }
