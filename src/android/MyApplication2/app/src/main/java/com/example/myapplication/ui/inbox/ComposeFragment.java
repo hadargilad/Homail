@@ -125,11 +125,15 @@ public class ComposeFragment extends Fragment {
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 if (response.isSuccessful()) {
                     statusTextView.setText(saveAsDraft ? "Saved as draft" : "Email sent!");
-                    showInfoDialog(saveAsDraft ? "Draft Saved" : "Sent", saveAsDraft ?
-                            "Your draft has been saved." : "Your email was sent successfully.");
-                    if (!saveAsDraft && getActivity() != null) {
-                        getActivity().getSupportFragmentManager().popBackStack();
-                    }
+                    showInfoDialog(
+                            saveAsDraft ? "Draft Saved" : "Sent",
+                            saveAsDraft ? "Your draft has been saved." : "Your email was sent successfully.",
+                            () -> {
+                                if (getActivity() != null) {
+                                    getActivity().getSupportFragmentManager().popBackStack();
+                                }
+                            }
+                    );
                 } else {
                     statusTextView.setText("Error sending email");
                     showErrorDialog("Error", "Server returned error: " + response.code());
@@ -154,12 +158,20 @@ public class ComposeFragment extends Fragment {
                 .show();
     }
 
-    // Helper for info
-    private void showInfoDialog(String title, String message) {
+    // Helper for info with optional Runnable
+    private void showInfoDialog(String title, String message, Runnable onOk) {
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(title)
                 .setMessage(message)
-                .setPositiveButton("OK", (d, w) -> d.dismiss())
+                .setPositiveButton("OK", (d, w) -> {
+                    d.dismiss();
+                    if (onOk != null) onOk.run();
+                })
                 .show();
+    }
+
+    // Overload for simple info dialog without action
+    private void showInfoDialog(String title, String message) {
+        showInfoDialog(title, message, null);
     }
 }
