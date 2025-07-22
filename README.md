@@ -20,8 +20,8 @@ Welcome to the Homail project – a Gmail-inspired system created for the Advanc
 
 <table>
   <tr>
-    <th>Web App</th>
     <th>Android App</th>
+    <th>Web App</th>
   </tr>
   <tr>
     <td>
