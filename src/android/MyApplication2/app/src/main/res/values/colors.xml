@@ -18,7 +18,7 @@
     <color name="labelSideBar">#000000</color>
 
     <color name="colorOutline">#1F000000</color>
-
+    <color name="background_main">#E7F5FB</color>
     <!-- Original app colors -->
     <color name="purple_200">#FFBB86FC</color>
     <color name="blue">#5e9df5</color>
