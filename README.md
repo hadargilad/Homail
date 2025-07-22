@@ -25,7 +25,7 @@ Welcome to the Homail project – a Gmail-inspired system created for the Advanc
   </tr>
   <tr>
     <td>
-      <img src="wiki/Android-videos/phone.png" alt="Web App" width="400" height="200"/>
+      <img src="wiki/Android-videos/phone.png" alt="Web App" width="400" />
     </td>
     <td>
       <img src="wiki/assets/computer.png" alt="Android App" height="400"/>
