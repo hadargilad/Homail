@@ -351,34 +351,6 @@ public class SettingsFragment extends Fragment {
 
         dialog.show();
     }
-    private void showInfoDialog(String title, String msg) {
-        Context ctx = requireContext();
-        View view = LayoutInflater.from(ctx)
-                .inflate(R.layout.dialog_custom_alert, null, false);
-
-        ((TextView) view.findViewById(R.id.tvAlertTitle)).setText(title);
-        ((TextView) view.findViewById(R.id.tvAlertMessage)).setText(msg);
-
-        AlertDialog dialog = new MaterialAlertDialogBuilder(ctx)
-                .setView(view)
-                .create();
-
-        View ok = view.findViewById(R.id.btnAlertOk);
-        if (ok != null) ok.setOnClickListener(v -> dialog.dismiss());
-
-        dialog.setOnShowListener(d -> {
-            if (dialog.getWindow() != null) {
-                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-                dialog.getWindow().setLayout(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT
-                );
-                dialog.getWindow().setGravity(Gravity.CENTER);
-            }
-        });
-
-        dialog.show();
-    }
 
     private void showSuccessSnack(View anchor, String msg, @Nullable Runnable onDismiss) {
         Snackbar sb = Snackbar.make(anchor, msg, Snackbar.LENGTH_INDEFINITE);

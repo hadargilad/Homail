@@ -3,10 +3,18 @@ package com.example.myapplication.ui.inbox;
 import java.util.List;
 import java.util.Map;
 
+import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import java.text.SimpleDateFormat;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.navigation.Navigation;
+
+import android.view.Gravity;
 import android.widget.Toast;
 
 import java.util.Date;
@@ -31,6 +39,9 @@ import com.example.myapplication.api.ApiService;
 import com.example.myapplication.models.Label;
 import com.example.myapplication.models.User;
 import com.example.myapplication.models.LabelRequest;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.shape.MaterialShapeDrawable;
+import com.google.android.material.snackbar.Snackbar;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -89,7 +100,7 @@ public class EmailDetailFragment extends Fragment {
             if (trashLabelId != null && mailId != null) {
                 addLabelToMail(mailId, trashLabelId);
             } else {
-                Toast.makeText(requireContext(), "Labels loading, please wait...", Toast.LENGTH_SHORT).show();
+                showErrorDialog("Please wait", "Labels are still loading, try again in a second.");
             }
         });
 
@@ -97,7 +108,7 @@ public class EmailDetailFragment extends Fragment {
             if (spamLabelId != null && mailId != null) {
                 addLabelToMail(mailId, spamLabelId);
             } else {
-                Toast.makeText(requireContext(), "Labels loading, please wait...", Toast.LENGTH_SHORT).show();
+                showErrorDialog("Please wait", "Labels are still loading, try again in a second.");
             }
         });
 
@@ -106,7 +117,7 @@ public class EmailDetailFragment extends Fragment {
                 LabelsDialogFragment dialog = LabelsDialogFragment.newInstance(mailId, labelsMap);
                 dialog.show(getParentFragmentManager(), "labelsDialog");
             } else {
-                Toast.makeText(requireContext(), "Mail ID not available", Toast.LENGTH_SHORT).show();
+                showErrorDialog("Missing data", "Mail ID not available.");
             }
         });
 
@@ -256,16 +267,16 @@ public class EmailDetailFragment extends Fragment {
 
             @Override
             public void onFailure(Call<List<Label>> call, Throwable t) {
-                // טיפול בכשל בטעינת הלייבלים
+                showErrorDialog("Labels load failed", "Couldn't load labels: " + t.getMessage());
             }
         });
     }
 
     private void addLabelToMail(String mailId, String labelId) {
-        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", getContext().MODE_PRIVATE);
+        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", Context.MODE_PRIVATE);
         String token = prefs.getString("jwt_token", null);
         if (token == null) {
-            Toast.makeText(requireContext(), "Authentication token missing", Toast.LENGTH_SHORT).show();
+            showErrorDialog("Auth error", "Authentication token missing");
             return;
         }
 
@@ -278,36 +289,97 @@ public class EmailDetailFragment extends Fragment {
             @Override
             public void onResponse(Call<Void> call, Response<Void> response) {
                 if (response.isSuccessful()) {
-                    Toast.makeText(requireContext(), "Label added successfully", Toast.LENGTH_SHORT).show();
+                    showSuccessSnack("Label added successfully");
 
                     if (labelsMap != null) {
-                        // נניח שיש לך userId (אפשר להשיג מ-SharedPreferences או מהפרמטרים)
-                        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", getContext().MODE_PRIVATE);
                         String userId = prefs.getString("userId", null);
                         if (userId != null) {
                             List<String> userLabels = labelsMap.get(userId);
-                            if (userLabels == null) {
-                                userLabels = new java.util.ArrayList<>();
-                            }
-                            if (!userLabels.contains(labelId)) {
-                                userLabels.add(labelId);
-                            }
+                            if (userLabels == null) userLabels = new java.util.ArrayList<>();
+                            if (!userLabels.contains(labelId)) userLabels.add(labelId);
                             labelsMap.put(userId, userLabels);
                         }
                     }
 
-                    // אם יש לך Adapter או UI שצריך ריענון - תפעיל כאן
-                    // notifyDataSetChanged();  // לדוגמה, אם יש לך
+                    // notifyDataSetChanged(); // if relevant
                 } else {
-                    Toast.makeText(requireContext(), "Failed to add label", Toast.LENGTH_SHORT).show();
+                    showErrorDialog("Label failed", "Failed to add label. Code: " + response.code());
                 }
             }
 
             @Override
             public void onFailure(Call<Void> call, Throwable t) {
-                Toast.makeText(requireContext(), "Error adding label", Toast.LENGTH_SHORT).show();
+                showErrorDialog("Network error", "Error adding label: " + t.getMessage());
             }
         });
+    }
+
+
+    private void showSuccessSnack(View anchor, String msg, @Nullable Runnable onDismiss) {
+        Snackbar sb = Snackbar.make(anchor, msg, Snackbar.LENGTH_INDEFINITE);
+        sb.setDuration(2000); // 2s
+
+        // Style (optional)
+        View v = sb.getView();
+        if (v.getBackground() instanceof MaterialShapeDrawable) {
+            MaterialShapeDrawable bg = (MaterialShapeDrawable) v.getBackground();
+            bg.setShapeAppearanceModel(
+                    bg.getShapeAppearanceModel().toBuilder()
+                            .setAllCornerSizes(24f)
+                            .build()
+            );
+            bg.setTint(ContextCompat.getColor(anchor.getContext(), R.color.blue_default));
+        }
+
+        TextView tv = v.findViewById(com.google.android.material.R.id.snackbar_text);
+        tv.setTextColor(Color.WHITE);
+        tv.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+
+        sb.setAnimationMode(Snackbar.ANIMATION_MODE_FADE);
+
+        sb.addCallback(new Snackbar.Callback() {
+            @Override public void onDismissed(Snackbar transientBottomBar, int event) {
+                if (onDismiss != null) onDismiss.run();
+            }
+        });
+
+        sb.show();
+    }
+
+    //auto-anchor to fragment root
+    private void showSuccessSnack(String msg) {
+        // make sure fragment view is non-null
+        View root = getView() != null ? getView() : requireActivity().findViewById(android.R.id.content);
+        showSuccessSnack(root, msg, null);
+    }
+
+    private void showErrorDialog(String title, String message) {
+        Context ctx = requireContext();
+        View view = LayoutInflater.from(ctx)
+                .inflate(R.layout.dialog_custom_alert, null, false);
+
+        ((TextView) view.findViewById(R.id.tvAlertTitle)).setText(title);
+        ((TextView) view.findViewById(R.id.tvAlertMessage)).setText(message);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(ctx)
+                .setView(view)
+                .create();
+
+        View ok = view.findViewById(R.id.btnAlertOk);
+        if (ok != null) ok.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                dialog.getWindow().setLayout(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                dialog.getWindow().setGravity(Gravity.CENTER);
+            }
+        });
+
+        dialog.show();
     }
 
 }
