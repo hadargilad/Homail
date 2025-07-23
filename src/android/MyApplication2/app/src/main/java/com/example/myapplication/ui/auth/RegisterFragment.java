@@ -1,14 +1,18 @@
 package com.example.myapplication.ui.auth;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.navigation.fragment.NavHostFragment;
 import android.content.SharedPreferences;
 import android.app.DatePickerDialog;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.Spanned;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -42,6 +46,7 @@ import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import androidx.core.text.HtmlCompat;
 
 public class RegisterFragment extends Fragment {
 
@@ -105,7 +110,8 @@ public class RegisterFragment extends Fragment {
     }
 
     private void showDatePickerDialog() {
-        final Calendar calendar = Calendar.getInstance();
+        final Calendar calendar = Calendar.getInstance(); // היום
+
         DatePickerDialog datePickerDialog = new DatePickerDialog(
                 requireContext(),
                 (view, year, month, dayOfMonth) -> {
@@ -116,8 +122,13 @@ public class RegisterFragment extends Fragment {
                 calendar.get(Calendar.MONTH),
                 calendar.get(Calendar.DAY_OF_MONTH)
         );
+
+
+        datePickerDialog.getDatePicker().setMaxDate(calendar.getTimeInMillis());
+
         datePickerDialog.show();
     }
+
 
     private void handleSignup() {
         String firstName       = firstNameEditText.getText().toString().trim();
@@ -218,7 +229,6 @@ public class RegisterFragment extends Fragment {
             @Override
             public void onResponse(Call<SignupResponse> call, Response<SignupResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    showSuccessSnack("Registration successful!");
                     String token = response.body().getToken();
                     String userId = JwtUtils.getUserIdFromToken(token);
                     SharedPreferences prefs = requireActivity()
@@ -228,13 +238,20 @@ public class RegisterFragment extends Fragment {
                             .putString("userId", userId)
                             .apply();
 
-                    NavController navController = NavHostFragment
-                            .findNavController(RegisterFragment.this);
-                    NavOptions navOptions = new NavOptions.Builder()
-                            .setPopUpTo(R.id.nav_register, true)
-                            .setPopUpTo(R.id.nav_login, true)
-                            .build();
-                    navController.navigate(R.id.nav_inbox, null, navOptions);
+                    String email = username + "@homail.com";
+                    String welcomeMsg = "Welcome to Homail!<br>Your new email is <b>" + email + "</b>";
+
+                    showSuccessDialog("Registration Successful", welcomeMsg, () -> {
+                        NavController navController = NavHostFragment
+                                .findNavController(RegisterFragment.this);
+                        NavOptions navOptions = new NavOptions.Builder()
+                                .setPopUpTo(R.id.nav_register, true)
+                                .setPopUpTo(R.id.nav_login, true)
+                                .build();
+                        navController.navigate(R.id.nav_inbox, null, navOptions);
+                    });
+
+
 
                 } else if (response.code() == 409) {
                     // username already exists
@@ -312,4 +329,46 @@ public class RegisterFragment extends Fragment {
         View root = getView() != null ? getView() : requireActivity().findViewById(android.R.id.content);
         showSuccessSnack(root, msg, null);
     }
+
+    private void showSuccessDialog(String title, String message, @Nullable Runnable onDismiss) {
+        Context ctx = requireContext();
+        View view = LayoutInflater.from(ctx)
+                .inflate(R.layout.dialog_custom_alert, null, false);
+
+        TextView titleView = view.findViewById(R.id.tvAlertTitle);
+        TextView messageView = view.findViewById(R.id.tvAlertMessage);
+        View okButton = view.findViewById(R.id.btnAlertOk);
+
+        titleView.setText(title);
+
+
+        Spanned styledMessage = HtmlCompat.fromHtml(message, HtmlCompat.FROM_HTML_MODE_LEGACY);
+        messageView.setText(styledMessage);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(ctx)
+                .setView(view)
+                .create();
+
+        if (okButton != null) {
+            okButton.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (onDismiss != null) onDismiss.run();
+            });
+        }
+
+        dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                dialog.getWindow().setLayout(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+                dialog.getWindow().setGravity(Gravity.CENTER);
+            }
+        });
+
+        dialog.show();
+    }
+
+
 }
