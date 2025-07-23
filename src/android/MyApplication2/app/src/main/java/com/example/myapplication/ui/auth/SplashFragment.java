@@ -28,13 +28,13 @@ public class SplashFragment extends Fragment {
         String token = prefs.getString("jwt_token", null);
 
         if (token != null && !token.isEmpty()) {
-            // יש token, נווט ל-Inbox עם ארגומנט labelName = ""
+        
             Bundle args = new Bundle();
             args.putString("labelName", "inbox");
             NavHostFragment.findNavController(this)
                     .navigate(R.id.nav_inbox, args);
         } else {
-            // אין token, נווט ל-Login
+            
             NavHostFragment.findNavController(this)
                     .navigate(R.id.nav_login);
         }
