@@ -44,7 +44,7 @@ MONGO_URI=mongodb://mongo:27017/homail
 To run the native **Homail Android app**, follow these steps:
 
 1. 📂 **Open Android Studio**  
-   Launch Android Studio and open the project located in the `android/` directory.
+   Launch Android Studio and open the project located in the `android/` directory- `MyApplication2`
 
 2. 🖥️ **Run an emulator**  
    Make sure an Android emulator is running.

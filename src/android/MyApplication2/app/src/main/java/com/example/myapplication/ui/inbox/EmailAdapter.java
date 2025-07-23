@@ -73,7 +73,7 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
                             break;
                         }
                     }
-                    notifyDataSetChanged();  // רענון אחרי קבלת starredLabelId
+                    notifyDataSetChanged();  
                 }
             }
 
@@ -127,7 +127,7 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
             if (listener != null) listener.onEmailClick(email);
         });
 
-        // בדיקת כוכב בזמן אמת מתוך המפה וה-userId
+        
         boolean isStarred = false;
         Map<String, List<String>> labelsMap = email.getLabels();
         if (labelsMap != null && userId != null && starredLabelId != null) {
@@ -141,7 +141,7 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.EmailViewHol
                 R.drawable.star_filled_yellow : R.drawable.baseline_star_outline_24);
 
         holder.starIcon.setOnClickListener(v -> {
-            // בעת לחיצה, בודקים שוב את המצב המעודכן ומבצעים toggle
+            
             String uid = JwtUtils.getUserIdFromToken(authToken);
             boolean currentlyStarred = false;
             if (email.getLabels() != null && uid != null && starredLabelId != null) {
